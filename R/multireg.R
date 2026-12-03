@@ -1,365 +1,708 @@
-#' Draws and estimates multiple regression model with two independent variables
-#' @param x # a numeric or factor variable
-#' @param z # a numeric or factor variable
-#' @param interaction=TRUE Logical. if TRUE calculates and draws model with interaction  
-#' @param ylab=as.character(substitute(y)) y axis label
-#' @param xlab=as.character(substitute(x)) x axis label
-#' @param main=NULL main title
-#' @param col=NULL color
-#' @param xlim=NULL limits of x axis
-#' @param ylim=NULL limits of x axis
-#' @param lwd=2 regression line width
-#' @param pch=16 point character
-#' @param legend=TRUE Logical, if TRUE draws legend
-#' @param locator="top" locatin of legend
-#' @param lty=NULL line type of legend elements
-#' @param bty="n" box type of legend
-#' @param horiz=TRUE adjust legend text horizontally
-#' @param title=NULL legend title
-#' @param shift=.15 distance of groups in interactionplot
-#' @param quantiles_z=c(.25,.5,.75) vector of quantiles to split z
-#' @param colquant=2:(length(quantiles_z)+1) vector of colors for groups
+#' Draws and estimates a multiple regression model with two independent variables
+#'
+#' The function chooses a linear model, a logistic regression or a multinomial
+#' model depending on the scale of \code{y}, and draws the corresponding
+#' effect display with base graphics.
+#'
+#' @param y a numeric, binary or factor response variable
+#' @param x a numeric or factor variable
+#' @param z a numeric or factor variable
+#' @param interaction Logical. If \code{TRUE} calculates and draws the model
+#'   with interaction
+#' @param ylab y axis label; defaults to the name of \code{y}
+#' @param xlab x axis label; defaults to the name of the variable on the x axis
+#' @param main main title
+#' @param col color(s) used for points/groups; for metric \code{x} and \code{z}
+#'   a vector of length at least 2 is used as the \code{colorRampPalette}
+#'   anchor colors for points
+#' @param xlim limits of the x axis
+#' @param ylim limits of the y axis
+#' @param lwd regression line width
+#' @param pch point character
+#' @param legend Logical. If \code{TRUE} draws a legend
+#' @param locator (legacy) former legend location; the legend is now always
+#'   drawn to the right of the plot with vertically stacked entries
+#' @param lty line type of the legend elements
+#' @param bty box type of the legend
+#' @param horiz (legacy) former horizontal legend layout; entries are now always
+#'   stacked vertically
+#' @param title legend title; defaults to \code{"Quantiles of <variable>"} for
+#'   two metric independent variables and \code{"Levels of <variable>"} when at
+#'   least one independent variable is a factor
+#' @param shift distance of the groups in the interaction plot
+#' @param quantiles_z vector of quantiles used to split \code{z}; the legend
+#'   additionally encodes the 0 and 1 quantiles so that the full color
+#'   gradient is decodable
+#' @param colquant (legacy) vector of colors; quantile line colors are generated
+#'   with \code{colorRampPalette} and this argument is not used for line colors
+#' @return The fitted model, invisibly.
 #' @export
 #' @examples
 #' # create variables
-#' metricY<-rnorm(100)
-#' metricX1<-rnorm(100)
-#' metricX2<-rnorm(100)
-#' binaryY<-rbinom(100,1,.5)
-#' factorY<-factor(sample(paste("Category",1:3),100,T))
-#' factorX1<-factor(sample(paste("Level X1",1:3),100,T))
-#' factorX2<-factor(sample(paste("Level X2",1:3),100,T))
-#' metricY<metricX1*metricX2+rnorm(100)
-#' multireg(metricY,metricX1,metricX2)
-#' binaryY<-ifelse(((metricX1*metricX2)+rnorm(100))>0,1,0)
+#' metricY <- rnorm(100)
+#' metricX1 <- rnorm(100)
+#' metricX2 <- rnorm(100)
+#' binaryY <- rbinom(100, 1, .5)
+#' factorY <- factor(sample(paste("Category", 1:3), 100, TRUE))
+#' factorX1 <- factor(sample(paste("Level X1", 1:3), 100, TRUE))
+#' factorX2 <- factor(sample(paste("Level X2", 1:3), 100, TRUE))
+#' metricY <- metricX1 * metricX2 + rnorm(100)
+#' multireg(metricY, metricX1, metricX2, col = c("red", "grey", "green"))
+#' binaryY <- ifelse(((metricX1 * metricX2) + rnorm(100)) > 0, 1, 0)
 #' # use multireg
-#' multireg(metricY,metricX1,metricX2,legend=T,main="metric Y ~ metric X1 * metric X2")#
-#' multireg(metricY,metricX1,factorX2,legend=T,title=NULL,main="metric Y ~ metric X1 * factor X2")#
-#' multireg(metricY,factorX1,factorX2,legend=T,main="metric Y ~ factor X1 * factor X2")#
-#' multireg(binaryY,metricX1,metricX2,legend=,main="binary Y ~ metric X1 * metric X2")#
-#' multireg(binaryY,metricX1,factorX2,legend=F,title=NULL,main="binary Y ~ metric X1 * factor X2")#
-#' multireg(binaryY,factorX1,factorX2,legend=T,main="binary Y ~ factor X1 * factor X2")#
-#' multireg(factorY,metricX1,metricX2,legend=T,main="factor Y ~ metric X1 * metric X2")#
-#' multireg(factorY,metricX1,factorX2,legend=T,main="factor Y ~ metric X1 * factor X2")#
-#' multireg(factorY,factorX1,factorX2,legend=T,main="factor Y ~ factor X1 * factor X2")#
+#' multireg(metricY, metricX1, metricX2, legend = TRUE,
+#'          main = "metric Y ~ metric X1 * metric X2")
+#' multireg(metricY, metricX1, factorX2, legend = TRUE, title = NULL,
+#'          main = "metric Y ~ metric X1 * factor X2")
+#' multireg(metricY, factorX1, factorX2, legend = TRUE,
+#'          main = "metric Y ~ factor X1 * factor X2")
+#' multireg(binaryY, metricX1, metricX2, legend = TRUE,
+#'          main = "binary Y ~ metric X1 * metric X2")
+#' multireg(binaryY, metricX1, factorX2, legend = FALSE, title = NULL,
+#'          main = "binary Y ~ metric X1 * factor X2")
+#' multireg(binaryY, factorX1, factorX2, legend = TRUE,
+#'          main = "binary Y ~ factor X1 * factor X2")
+#' multireg(factorY, metricX1, metricX2, legend = TRUE,
+#'          main = "factor Y ~ metric X1 * metric X2")
+#' multireg(factorY, metricX1, factorX2, legend = TRUE,
+#'          main = "factor Y ~ metric X1 * factor X2")
+#' multireg(factorY, factorX1, factorX2, legend = TRUE,
+#'          main = "factor Y ~ factor X1 * factor X2")
 
 
-multireg<-function(y,
-x, # a numeric or factor variable
-z, # a numeric or factor variable
-interaction=TRUE,
-ylab=NULL,
-xlab=NULL,
-main=NULL,
-col=NULL,
-xlim=NULL,
-ylim=NULL,
-lwd=2,
-pch=16,
-# legend
-legend=TRUE,
-locator="top",
-lty=NULL,
-bty="n",
-horiz=TRUE,
-title=NULL,
-#interaction plot
-shift=.15,
-# 2 metric IVs
-quantiles_z=c(.25,.5,.75),
-colquant=2:(length(quantiles_z)+1)
-){
+multireg <- function(y,
+                     x, # a numeric or factor variable
+                     z, # a numeric or factor variable
+                     interaction = TRUE,
+                     ylab = NULL,
+                     xlab = NULL,
+                     main = NULL,
+                     col = NULL,
+                     xlim = NULL,
+                     ylim = NULL,
+                     lwd = 2,
+                     pch = 16,
+                     # legend
+                     legend = TRUE,
+                     locator = "top",
+                     lty = NULL,
+                     bty = "n",
+                     horiz = TRUE,
+                     title = NULL,
+                     # interaction plot
+                     shift = .15,
+                     # 2 metric IVs
+                     quantiles_z = c(.25, .5, .75),
+                     colquant = 2:(length(quantiles_z) + 1)) {
 
-## Function to dummy.code
-dummy.code<-function(x){diag(1,length((x)),length((x)))}
-## main model class selection
-if(is.numeric(y)&length(unique(na.omit(y)))>2){mod_main<-"lm";if(is.null(ylab)) ylab<-deparse(substitute(y))} 
-if(length(unique(na.omit(y)))==2) mod_main<-"glm" 
-if(is.factor(y)&length(unique(na.omit(y)))>2){ mod_main<-"nlm" ;if(is.null(ylab)) ylab<-deparse(substitute(y))}
-## sub model class selection
-if(is.factor(x)&is.factor(z)){mod_sub<-"2factorIVs";  if(is.null(xlab)) xlab<-deparse(substitute(x))}
-if(is.factor(x)&is.numeric(z)){mod_sub<-"xfactor";  if(is.null(xlab)) xlab<-deparse(substitute(z))}
-if(is.factor(z)&is.numeric(x)){mod_sub<-"zfactor";  if(is.null(xlab)) xlab<-deparse(substitute(x))}
-if(is.numeric(z)&is.numeric(x)){mod_sub<-"2metricIVs";if(is.null(xlab)) xlab<-deparse(substitute(x));title_z<-deparse(substitute(z))}
+  ## names are taken before the variables are modified
+  y_name <- deparse(substitute(y))
+  x_name <- deparse(substitute(x))
+  z_name <- deparse(substitute(z))
 
-if(!is.null(title)&mod_sub=="zfactor") title<-deparse(substitute(z))
-if(!is.null(title)&mod_sub=="xfactor") title<-deparse(substitute(x))
-
-## remove NA
-#stopifnot(!is.na(y)&!is.na(x)&!is.na(z)
-sel<-!is.na(y)&!is.na(x)&!is.na(z)
-t1<-length(x)
-x<-x[sel];y<-y[sel];z<-z[sel]
-t2<-length(x)
-sumNA<-t1-t2
-
-#########################
-## für metrische AV (LM)
-######################
-if(mod_main=="lm"){
-# model and coefficients
-if(interaction==T){ mod<-lm(y~x*z);coef<-mod$coef}
-if(interaction==F){ mod<-lm(y~x+z);coef<-mod$coef}
-## both IVs faktor variables
-if(mod_sub=="2factorIVs"){
-if(is.null(ylim)) ylim<-range(y)+c(0,abs(range(y))[2]/8)
-if(is.null(col)) col<-2:(length(levels(z))+1)
-#line/point shift
-shift<-(1:length(levels(z))-mean(1:length(levels(z))))/15
-# with interaction
-if(interaction==T){
-interaction.plot(x,z,y,ylim=ylim,col="white",lwd=.0001,main=main,xlab=xlab,ylab=ylab,legend=F)
- m<-matrix(tapply(y,z:x,mean),ncol=length(levels(x)),byr=T)
-  for(i in 1:length(levels(z))){
-    points((1:length(levels(x)))+shift[i],m[i,],type="l",col=col[i],lwd=lwd)
+  ## reserve space for the legend to the right of the plot
+  op <- par(no.readonly = TRUE)
+  on.exit(par(op), add = TRUE)
+  if (isTRUE(legend)) {
+    mar <- par("mar")
+    mar[4] <- max(mar[4], 10)
+    par(mar = mar)
   }
-}
-# without interaction
-if(interaction==F){ 
-interaction.plot(x,z,y,ylim=ylim,col="white",lwd=.0001,main=main,xlab=xlab,ylab=ylab,legend=F)
-  for(i in 1:dim(dummy.code(levels(factor(z))))[2]){
-   ypoints<-NULL;xpoints<-NULL
-    for(j in 1:dim(dummy.code(levels(factor(x))))[2]){
-     temp<-c(1,dummy.code(levels(factor(x)))[j,2:length(levels(factor(x)))],dummy.code(levels(factor(z)))[i,2:length(levels(factor(z)))])
-     ypoints[j]<-temp%*%lm(y~x+z)$coef
-     xpoints[j]<-j+shift[i]
-     }
-    points(ypoints~(xpoints),type="l",col=col[i],lwd=lwd)
+
+  ## Function to build a dummy code matrix
+  dummy.code <- function(x) diag(1, length(x), length(x))
+
+  ## Uniform legend helper: color coding only through 'fill', placed to the
+  ## right of the plot with all entries stacked vertically
+  draw_legend <- function(locator, labels, title = NULL, horiz = FALSE,
+                          bty = "n", fill = NULL, ...) {
+    if (length(title) == 1L && (is.na(title) || !nzchar(title))) title <- NULL
+    if (is.null(title)) title <- NULL
+    if (is.null(fill)) fill <- par("bg")
+
+    usr <- par("usr")
+    xpos <- usr[2] + 0.03 * diff(usr[1:2])
+    ypos <- usr[4]
+
+    legend(x = xpos, y = ypos, xjust = 0, yjust = 1,
+           legend = labels, title = title,
+           fill = fill, col = par("fg"), pch = NA, lty = 0, lwd = 0,
+           horiz = FALSE, bty = bty,
+           xpd = NA, bg = "white",
+           title.adj = 0, title.cex = 0.9, title.font = 2,
+           cex = 0.8, seg.len = 1.5, x.intersp = 0.8, y.intersp = 1,
+           ...)
   }
-}
-if(is.character(col)) cols<-as.character(factor(z,levels(z),col))
-if(is.numeric(col)) cols<-as.numeric(as.character(factor(z,levels(z),col)))
-# draw points
-points(as.numeric(x)+((as.numeric(z))-mean(unique(as.numeric(z))))/15,y,pch=pch,col=cols)
-# draw legend
-if(legend==TRUE) legend(locator,levels(z),horiz=horiz,bty=bty,pch=pch,col=col,title=title)  
-}
 
-# z is faktor
-if(mod_sub=="zfactor"|mod_sub=="xfactor"){
-if(mod_sub=="zfactor"){
-x1<-x;x2<-z
-# prediction function
-if(interaction==T){curvefun<-function(x,a){rbind(c(1,x,as.numeric((a)), as.numeric((a))*x))%*%coef}}
-if(interaction==F){curvefun<-function(x,a){rbind(c(1,x,as.numeric((a))))%*%coef}}
-}
+  ## Legend label for a quantile: Q_<quantile>, with the 0 and 1
+  ## quantiles shown as "Min." and "Max."
+  quantile_label <- function(q, value) {
+    if (q == 0) {
+      bquote(plain("Min.") == .(value))
+    } else if (q == 1) {
+      bquote(plain("Max.") == .(value))
+    } else {
+      bquote(Q[.(q)] == .(value))
+    }
+  }
 
-if( mod_sub=="xfactor"){
-  # prediction function
-  x1<-z;x2<-x
-  if(interaction==T){curvefun<-function(x,a){rbind(c(1,as.numeric((a)),x, as.numeric((a))*x))%*%coef}}
-  if(interaction==F){curvefun<-function(x,a){rbind(c(1,as.numeric((a)),x))%*%coef}}
-}
+  ## character variables are treated as factors
+  if (is.character(y)) y <- factor(y)
+  if (is.character(x)) x <- factor(x)
+  if (is.character(z)) z <- factor(z)
 
-if(is.null(col)) col<-2:(length(levels(factor(x2)))+1)
-if(is.character(col)) cols<-as.character(factor(x2,levels(x2),col))
-if(is.numeric(col)) cols<-as.numeric(as.character(factor(x2,levels(x2),col)))
-if(is.null(xlim))  xlim=  range(x1,na.rm=T); 
- rangex<-xlim+c(-abs(xlim[1]),abs(xlim[2]))/8
-if(is.null(ylim))  ylim=  range(y,na.rm=T); ylim<-ylim+c(0,abs(ylim[2]-ylim[1])/8)
-# dummy matrix
-a<-dummy.code(levels(factor(x2)))[,2:length(levels(factor(x2)))]
-# draw points
-plot(y~x1,type="n",main=main,xlab=xlab,ylab=ylab,ylim=ylim,xlim=xlim)
-points(y~x1,col=cols,pch=pch)
-# draw lines
-for(i in 1:length(levels(x2))){
-  points(rangex,c(curvefun(rangex[1],a[i,]),curvefun(rangex[2],a[i,])),type="l",col=col[i],lwd=lwd) }
-# draw legend
-if(legend==TRUE) legend(locator,levels(x2),horiz=horiz,bty=bty,pch=pch,col=col,title=title)  
-} #End z or x is factor
+  ## remove NA (keep the variables aligned)
+  sel <- !is.na(y) & !is.na(x) & !is.na(z)
+  t1 <- length(x)
+  x <- x[sel]
+  y <- y[sel]
+  z <- z[sel]
+  t2 <- length(x)
+  sumNA <- t1 - t2
+  if (t2 == 0) stop("no complete cases in y, x and z")
 
-# both IVs metric
-if(mod_sub=="2metricIVs"){
-# prediction function
-if(interaction==T){curvefun<-function(x,z){rbind(c(1,x,z,x*z))%*%coef}}
-if(interaction==F){curvefun<-function(x,z){rbind(c(1,x,z))%*%coef}}
-if(is.null(ylim))  ylim=  range(y,na.rm=T); ylim<-ylim+c(0,(ylim[2]-ylim[1])/8)
-if(is.null(col)) col<-"grey"
-if(is.null(xlim))  xlim=  range(x,na.rm=T); 
- rangex<-xlim+c(-abs(xlim[1]),abs(xlim[2]))/8
-if(is.null(ylim))  ylim=  range(y,na.rm=T); ylim<-ylim+c(0,abs(ylim[2]-ylim[1])/8)
+  ## main model class selection
+  n_y <- length(unique(y))
+  if (n_y == 2) {
+    mod_main <- "glm"
+  } else if (is.factor(y)) {
+    mod_main <- "mlogit"
+  } else if (is.numeric(y)) {
+    mod_main <- "lm"
+  } else {
+    stop("unsupported class of y")
+  }
 
-plot(y~x,type="n",main=main,xlab=xlab,ylab=ylab,ylim=ylim,xlim=xlim)
-points(y~x,pch=pch,col=col)
-# draw lines
-for(i in 1:length(quantiles_z)){
-  points(rangex,c(curvefun(rangex[1],quantile(z,quantiles_z[i],na.rm=T)),curvefun(rangex[2],quantile(z,quantiles_z[i],na.rm=T))),type="l",col=colquant[i],lwd=lwd) }
-# draw legend
-if(legend==TRUE){
-   predz<-round(quantile(z,quantiles_z,na.rm=T),2)
-   legtext<-NULL
-      for(i in 1:length(quantiles_z)){
-        legtext[i] <-as.expression(bquote(.(title_z)[.(quantiles_z[i])] == .(predz[i])))
+  ## sub model class selection
+  if (is.factor(x) && is.factor(z)) {
+    mod_sub <- "2factorIVs"
+  } else if (is.factor(x) && is.numeric(z)) {
+    mod_sub <- "xfactor"
+  } else if (is.numeric(x) && is.factor(z)) {
+    mod_sub <- "zfactor"
+  } else if (is.numeric(x) && is.numeric(z)) {
+    mod_sub <- "2metricIVs"
+  } else {
+    stop("unsupported classes of x and z")
+  }
+
+  ## default axis labels
+  if (is.null(ylab) && mod_main != "glm") ylab <- y_name
+  if (is.null(xlab)) {
+    xlab <- switch(mod_sub,
+      "2factorIVs" = x_name,
+      "xfactor"    = z_name, # x axis shows the metric variable z
+      "zfactor"    = x_name,
+      "2metricIVs" = x_name
+    )
+  }
+
+  ## legend title: default and TRUE use a descriptive title, custom titles
+  ## are kept as given
+  if (is.null(title) || isTRUE(title)) {
+    if (mod_sub == "2metricIVs") {
+      ## with two metric IVs the legend shows quantiles of z
+      title <- paste("Quantiles of", z_name)
+    } else {
+      ## with at least one factor IV the legend shows its levels
+      grouping_name <- switch(mod_sub,
+        "2factorIVs" = z_name,
+        "zfactor"    = z_name,
+        "xfactor"    = x_name
+      )
+      title <- paste("Levels of", grouping_name)
+    }
+  }
+
+  #########################
+  ## metric DV (LM)
+  ######################
+  if (mod_main == "lm") {
+    ## model and coefficients
+    if (interaction) {
+      mod <- lm(y ~ x * z)
+    } else {
+      mod <- lm(y ~ x + z)
+    }
+    coefs <- coef(mod)
+
+    ## both IVs are factor variables
+    if (mod_sub == "2factorIVs") {
+      lz <- levels(z)
+      lx <- levels(x)
+      if (is.null(ylim)) ylim <- range(y)
+      if (is.null(col)) col <- seq_along(lz) + 1
+      ## line/point shift
+      shift <- (seq_along(lz) - mean(seq_along(lz))) / 15
+
+      interaction.plot(x, z, y, ylim = ylim, col = "white", lwd = .0001,
+                       main = main, xlab = xlab, ylab = ylab, legend = FALSE)
+
+      if (interaction) {
+        m <- matrix(tapply(y, z:x, mean), ncol = length(lx), byrow = TRUE)
+        for (i in seq_along(lz)) {
+          points((seq_along(lx)) + shift[i], m[i, ], type = "l",
+                 col = col[i], lwd = lwd)
+        }
+      } else {
+        dx <- dummy.code(lx)
+        dz <- dummy.code(lz)
+        for (i in seq_along(lz)) {
+          ypoints <- numeric(length(lx))
+          xpoints <- numeric(length(lx))
+          for (j in seq_along(lx)) {
+            temp <- c(1, dx[j, -1], dz[i, -1])
+            ypoints[j] <- sum(temp * coefs)
+            xpoints[j] <- j + shift[i]
+          }
+          lines(xpoints, ypoints, col = col[i], lwd = lwd)
+        }
       }
-  legend(locator,legend=legtext,title=title,horiz=horiz,bty=bty,lty=lty,col=colquant,pch=pch)  
-  }
-} #End both IVs metric
 
-}# End LM
-
-## dichotous DV (GLM)
-if(mod_main=="glm"){
-if(interaction==T){ mod<-glm(y~x*z,family="binomial");coef<-mod$coef}
-if(interaction==F){ mod<-glm(y~x+z,family="binomial");coef<-mod$coef}
-if(is.null(ylab)) ylab<-paste("P(y = ",levels(factor(y))[2],")",sep="")
-if(is.factor(y)) y=as.numeric(y)-1
-# x and z faktor
-if(mod_sub=="2factorIVs"){
- x1<-x;x2<-z
- if(is.null(col)) col<-paste("grey",round(seq(20,75,length=length(levels(factor(x2))))))
- table1=table(x2,x1,y)[,,2]/(table(x2,x1,y)[,,2]+table(x2,x1,y)[,,1])
- barplot(table1,main=main,xlab=xlab,ylab=ylab,beside=T,ylim=c(0,max(table1)+max(table1)/8),col=col)
- if(legend==T) legend("top",levels(x2),title=title,col=col,pch=16,bty="n",horiz=T)
-}
-# x or z faktor
-if(mod_sub=="zfactor"|mod_sub=="xfactor"){
-# x metric z faktor
-if(mod_sub=="zfactor"){    
-x1<-x; x2<-factor(z)
-  if(is.null(col)) col<-2:(length(levels(factor(z)))+1)
-  if(is.character(col)) cols<-as.character(factor(z,levels(z),col))
-  if(is.numeric(col)) cols<-as.numeric(as.character(factor(z,levels(z),col)))
-  if(is.null(xlim))  xlim=  range(x1,na.rm=T) 
-  if(is.null(ylim))  ylim= c(0,1.1) 
- if(is.character(col)) cols<-as.character(factor(z,levels(z),col))
- if(is.numeric(col)) cols<-as.numeric(as.character(factor(z,levels(z),col)))
-   }
-# z metric x faktor
-if(mod_sub=="xfactor"){    
-x2<-factor(x); x1<-z
-  if(is.null(col)) col<-2:(length(levels(factor(x)))+1)
-  if(is.character(col)) cols<-as.character(factor(x,levels(x),col))
-  if(is.numeric(col)) cols<-as.numeric(as.character(factor(x,levels(x),col)))
-  if(is.null(xlim))  xlim=  range(x1,na.rm=T) 
-  if(is.null(ylim))  ylim= c(0,1.1) 
- if(is.character(col)) cols<-as.character(factor(x,levels(x),col))
- if(is.numeric(col)) cols<-as.numeric(as.character(factor(x,levels(x),col)))
-   }
-rangex=  range(x1,na.rm=T)
-# draw
-plot(jitter(y,.1)~x1,type="p",pch=pch,main=main,xlab=xlab,ylab=ylab,xlim=xlim,ylim=ylim,col=cols)
-  if(interaction==T){ curvefun<-function(x){rbind(as.numeric(cbind(1,x,rbind(a),rbind(a)*x))%*%glm(y~x1*x2,fam=binomial(link = "logit"))$coef)} }
-  if(interaction==F){ curvefun<-function(x){rbind(as.numeric(cbind(1,x,rbind(a)))%*%glm(y~x1+x2,fam=binomial(link = "logit"))$coef)}}
-  levels=levels(x2)
-  for(i in 1:length(levels)){
-#    points(jitter(y[x2==levels(x2)[i]],.1)~ x1[x2==levels(x2)[i]],col=col[i],pch=pch)
-    a<-  unique(dummy.code(levels(x2)))[i,2:length(unique(levels(x2)))]
-    xtemp=seq(rangex[1],rangex[2],length=20)
-    ytemp=NULL
-    for(j in 1:length(xtemp)){ytemp[j]=curvefun(xtemp[j])}
-    ytemp=exp(ytemp)/(1+exp(ytemp))
-    points(ytemp~xtemp,type="l",col=col[i],lwd=lwd)}
- if(legend==T)   legend(locator,levels(x2),title=title,horiz=horiz,bty="n",pch=pch,col=col)
-}# END x or z is factor
-
-# both IVs metric
-if(mod_sub=="2metricIVs"){
-if(interaction==T){  curvefun<-function(x,z){(cbind(1,x,z,x*z)%*%coef)}}
-if(interaction==F){  curvefun<-function(x,z){(cbind(1,x,z)%*%coef)}}
-if(is.null(ylim))  ylim=  range(y,na.rm=T); ylim<-ylim+c(0,(ylim[2]-ylim[1])/8)
-if(is.null(col)) col<-"grey"
-if(is.null(xlim))  xlim=  range(x,na.rm=T); 
- rangex<-xlim+c(-abs(xlim[1]),abs(xlim[2]))/8
-if(is.null(ylim))  ylim= c(0,1.1) 
-plot(jitter(y,.1)~x,type="p",main=main,xlab=xlab,ylab=ylab,xlim=xlim,ylim=ylim,pch=pch,col=col)
-#points(y~x,pch=pch,col=col)
-levels=quantile(z,quantiles_z,na.rm=T)
-quartx2<-round(quantile(z,quantiles_z,na.rm=T),1)
-xtemp=seq(min(rangex,na.rm=T),max(rangex,na.rm=T),length=30)
-for(i in 1:length(levels)){
-  a<- levels[i]
-  ytemp=NULL
-   for(j in 1:length(xtemp)){
-      ytemp[j]=curvefun(xtemp[j],a)}
-      ytemp=exp(ytemp)/(1+exp(ytemp))
-    points(ytemp~xtemp,type="l",col=i+1,lwd=2)
-  }
-# draw legend
-  if(legend==TRUE){
-   predz<-round(quantile(z,quantiles_z,na.rm=T),2)
-   legtext<-NULL
-      for(i in 1:length(quantiles_z)){
-        legtext[i] <-as.expression(bquote(.(title_z)[.(quantiles_z[i])] == .(predz[i])))
+      ## draw points and legend
+      cols <- col[as.integer(z)]
+      points(as.numeric(x) + (as.numeric(z) - mean(unique(as.numeric(z)))) / 15,
+             y, pch = pch, col = cols)
+      if (legend) {
+        draw_legend(locator, labels = lz, horiz = horiz, bty = bty,
+                    title = title, fill = col)
       }
-   legend(locator,legend=legtext,title=title,horiz=horiz,bty=bty,pch=pch,col=colquant,lty=lty)  
+    }
+
+    ## z or x is a factor
+    if (mod_sub == "zfactor" || mod_sub == "xfactor") {
+      if (mod_sub == "zfactor") {
+        x1 <- x
+        x2 <- factor(z)
+        if (interaction) {
+          curvefun <- function(v, a) {
+            a <- matrix(a, nrow = length(v), ncol = length(a), byrow = TRUE)
+            cbind(1, v, a, a * v) %*% coefs
+          }
+        } else {
+          curvefun <- function(v, a) {
+            a <- matrix(a, nrow = length(v), ncol = length(a), byrow = TRUE)
+            cbind(1, v, a) %*% coefs
+          }
+        }
+      } else {
+        x1 <- z
+        x2 <- factor(x)
+        if (interaction) {
+          curvefun <- function(v, a) {
+            a <- matrix(a, nrow = length(v), ncol = length(a), byrow = TRUE)
+            cbind(1, a, v, a * v) %*% coefs
+          }
+        } else {
+          curvefun <- function(v, a) {
+            a <- matrix(a, nrow = length(v), ncol = length(a), byrow = TRUE)
+            cbind(1, a, v) %*% coefs
+          }
+        }
+      }
+
+      l2 <- levels(x2)
+      if (is.null(col)) col <- seq_along(l2) + 1
+      cols <- col[as.integer(x2)]
+      if (is.null(xlim)) xlim <- range(x1, na.rm = TRUE)
+      rangex <- xlim + c(-abs(xlim[1]), abs(xlim[2])) / 8
+      if (is.null(ylim)) ylim <- range(y, na.rm = TRUE)
+
+      ## dummy matrix (without the reference category)
+      a <- dummy.code(l2)[, -1, drop = FALSE]
+
+      ## draw points
+      plot(y ~ x1, type = "n", main = main, xlab = xlab, ylab = ylab,
+           ylim = ylim, xlim = xlim)
+      points(y ~ x1, col = cols, pch = pch)
+
+      ## draw lines
+      for (i in seq_along(l2)) {
+        points(rangex,
+               c(curvefun(rangex[1], a[i, ]), curvefun(rangex[2], a[i, ])),
+               type = "l", col = col[i], lwd = lwd)
+      }
+
+      ## draw legend
+      if (legend) {
+        draw_legend(locator, labels = l2, horiz = horiz, bty = bty,
+                    title = title, fill = col)
+      }
+    } # End z or x is factor
+
+    ## both IVs metric
+    if (mod_sub == "2metricIVs") {
+      ## prediction function
+      if (interaction) {
+        curvefun <- function(v, zz) cbind(1, v, zz, v * zz) %*% coefs
+      } else {
+        curvefun <- function(v, zz) cbind(1, v, zz) %*% coefs
+      }
+      if (is.null(ylim)) ylim <- range(y, na.rm = TRUE)
+      if (is.null(xlim)) xlim <- range(x, na.rm = TRUE)
+      rangex <- xlim + c(-abs(xlim[1]), abs(xlim[2])) / 8
+
+      plot(y ~ x, type = "n", main = main, xlab = xlab, ylab = ylab,
+           ylim = ylim, xlim = xlim)
+
+      ## continuous color code for z: low values red, high values blue
+      ramp_cols <- if (is.null(col) || length(col) < 2) c("red", "blue") else col
+      zpal <- colorRampPalette(ramp_cols)(100)
+      zr <- range(z, na.rm = TRUE)
+      z_col <- function(v) {
+        if (diff(zr) == 0) {
+          return(rep(zpal[ceiling(length(zpal) / 2)], length(v)))
+        }
+        zidx <- round((v - zr[1]) / diff(zr) * (length(zpal) - 1)) + 1
+        zpal[pmax(1, pmin(length(zpal), zidx))]
+      }
+      points(x, y, pch = pch, col = z_col(z))
+
+      ## draw lines in the z-palette color of the corresponding z quantile
+      qz <- quantile(z, quantiles_z, na.rm = TRUE)
+      qcols <- z_col(qz)
+      for (i in seq_along(quantiles_z)) {
+        points(rangex, c(curvefun(rangex[1], qz[i]), curvefun(rangex[2], qz[i])),
+               type = "l", col = qcols[i], lwd = lwd)
+      }
+
+      ## draw legend; the 0 and 1 quantiles are included so that the full
+      ## color gradient of the points can be decoded
+      if (legend) {
+        leg_q <- sort(unique(c(0, quantiles_z, 1)))
+        legz <- quantile(z, leg_q, na.rm = TRUE)
+        legtext <- as.expression(lapply(seq_along(leg_q), function(i) {
+          quantile_label(leg_q[i], round(legz[i], 2))
+        }))
+        draw_legend(locator, labels = legtext, title = title, horiz = horiz,
+                    bty = bty, fill = z_col(legz))
+      }
+    } # End both IVs metric
+
+  } # End LM
+
+  ## dichotomous DV (GLM)
+  if (mod_main == "glm") {
+    if (interaction) {
+      mod <- glm(y ~ x * z, family = binomial)
+    } else {
+      mod <- glm(y ~ x + z, family = binomial)
+    }
+    coefs <- coef(mod)
+    if (is.null(ylab)) {
+      ylab <- paste0("P(y = ", levels(factor(y))[2], ")")
+    }
+    if (is.factor(y)) y <- as.numeric(y) - 1
+
+    ## x and z factor
+    if (mod_sub == "2factorIVs") {
+      x1 <- x
+      x2 <- z
+      if (is.null(col)) {
+        col <- paste0("grey", round(seq(20, 75, length.out = nlevels(x2))))
+      }
+      tab <- table(x2, x1, y)
+      denom <- tab[, , 2] + tab[, , 1]
+      table1 <- ifelse(denom == 0, NA, tab[, , 2] / denom)
+      barplot(table1, main = main, xlab = xlab, ylab = ylab, beside = TRUE,
+              col = col)
+      if (legend) {
+        draw_legend(locator, labels = levels(x2), title = title,
+                    bty = bty, horiz = horiz, fill = col)
+      }
+    }
+
+    ## x or z factor
+    if (mod_sub == "zfactor" || mod_sub == "xfactor") {
+      ## x metric, z factor
+      if (mod_sub == "zfactor") {
+        x1 <- x
+        x2 <- factor(z)
+        if (interaction) {
+          curvefun <- function(v, a) {
+            a <- matrix(a, nrow = length(v), ncol = length(a), byrow = TRUE)
+            cbind(1, v, a, a * v) %*% coefs
+          }
+        } else {
+          curvefun <- function(v, a) {
+            a <- matrix(a, nrow = length(v), ncol = length(a), byrow = TRUE)
+            cbind(1, v, a) %*% coefs
+          }
+        }
+      }
+      ## z metric, x factor
+      if (mod_sub == "xfactor") {
+        x2 <- factor(x)
+        x1 <- z
+        if (interaction) {
+          curvefun <- function(v, a) {
+            a <- matrix(a, nrow = length(v), ncol = length(a), byrow = TRUE)
+            cbind(1, a, v, a * v) %*% coefs
+          }
+        } else {
+          curvefun <- function(v, a) {
+            a <- matrix(a, nrow = length(v), ncol = length(a), byrow = TRUE)
+            cbind(1, a, v) %*% coefs
+          }
+        }
+      }
+
+      l2 <- levels(x2)
+      if (is.null(col)) col <- seq_along(l2) + 1
+      cols <- col[as.integer(x2)]
+      if (is.null(xlim)) xlim <- range(x1, na.rm = TRUE)
+      if (is.null(ylim)) ylim <- c(-.05, 1.05)
+      rangex <- range(x1, na.rm = TRUE)
+
+      ## draw points
+      plot(jitter(y, .1) ~ x1, type = "p", pch = pch, main = main,
+           xlab = xlab, ylab = ylab, xlim = xlim, ylim = ylim, col = cols)
+
+      ## draw curves
+      a <- dummy.code(l2)[, -1, drop = FALSE]
+      xtemp <- seq(rangex[1], rangex[2], length.out = 20)
+      for (i in seq_along(l2)) {
+        ytemp <- curvefun(xtemp, a[i, ])
+        ytemp <- exp(ytemp) / (1 + exp(ytemp))
+        lines(xtemp, ytemp, col = col[i], lwd = lwd)
+      }
+
+      if (legend) {
+        draw_legend(locator, labels = l2, title = title, horiz = horiz,
+                    bty = bty, fill = col)
+      }
+    } # End x or z is factor
+
+    ## both IVs metric
+    if (mod_sub == "2metricIVs") {
+      if (interaction) {
+        curvefun <- function(v, zz) cbind(1, v, zz, v * zz) %*% coefs
+      } else {
+        curvefun <- function(v, zz) cbind(1, v, zz) %*% coefs
+      }
+      if (is.null(xlim)) xlim <- range(x, na.rm = TRUE)
+      rangex <- xlim + c(-abs(xlim[1]), abs(xlim[2])) / 8
+      if (is.null(ylim)) ylim <- c(-.05, 1.05)
+
+      ## continuous color code for z: low values red, high values blue
+      ramp_cols <- if (is.null(col) || length(col) < 2) c("red", "blue") else col
+      zpal <- colorRampPalette(ramp_cols)(100)
+      zr <- range(z, na.rm = TRUE)
+      z_col <- function(v) {
+        if (diff(zr) == 0) {
+          return(rep(zpal[ceiling(length(zpal) / 2)], length(v)))
+        }
+        zidx <- round((v - zr[1]) / diff(zr) * (length(zpal) - 1)) + 1
+        zpal[pmax(1, pmin(length(zpal), zidx))]
+      }
+
+      plot(jitter(y, .1) ~ x, type = "n", main = main, xlab = xlab,
+           ylab = ylab, xlim = xlim, ylim = ylim)
+      points(x, jitter(y, .1), pch = pch, col = z_col(z))
+
+      lev_z <- quantile(z, quantiles_z, na.rm = TRUE)
+      xtemp <- seq(min(rangex, na.rm = TRUE), max(rangex, na.rm = TRUE),
+                   length.out = 30)
+
+      ## draw lines in the z-palette color of the corresponding z quantile
+      qcols <- z_col(lev_z)
+      for (i in seq_along(lev_z)) {
+        ytemp <- curvefun(xtemp, lev_z[i])
+        ytemp <- exp(ytemp) / (1 + exp(ytemp))
+        lines(xtemp, ytemp, col = qcols[i], lwd = lwd)
+      }
+
+      ## draw legend; the 0 and 1 quantiles are included so that the full
+      ## color gradient of the points can be decoded
+      if (legend) {
+        leg_q <- sort(unique(c(0, quantiles_z, 1)))
+        legz <- quantile(z, leg_q, na.rm = TRUE)
+        legtext <- as.expression(lapply(seq_along(leg_q), function(i) {
+          quantile_label(leg_q[i], round(legz[i], 2))
+        }))
+        draw_legend(locator, labels = legtext, title = title, horiz = horiz,
+                    bty = bty, fill = z_col(legz))
+      }
+    } # End both IVs metric
+  } # End GLM
+
+  ## polychotomous DV (multinomial logit)
+  if (mod_main == "mlogit") {
+    if (!requireNamespace("nnet", quietly = TRUE)) {
+      stop("package 'nnet' is required for multinomial models")
+    }
+
+    if (mod_sub == "2factorIVs") {
+      x1 <- factor(x)
+      x2 <- factor(z)
+    } else if (mod_sub == "zfactor") {
+      x1 <- x
+      x2 <- factor(z)
+    } else if (mod_sub == "xfactor") {
+      x1 <- z
+      x2 <- factor(x)
+    } else {
+      x1 <- x
+      x2 <- z
+    }
+
+    dat <- data.frame(y = y, x1 = x1, x2 = x2)
+    if (interaction) {
+      mod <- nnet::multinom(y ~ x1 * x2, data = dat, trace = FALSE)
+    } else {
+      mod <- nnet::multinom(y ~ x1 + x2, data = dat, trace = FALSE)
+    }
+
+    ## both IVs factor
+    if (mod_sub == "2factorIVs") {
+      if (exists("bp3d", mode = "function")) {
+        bp3d(z, x, y, main = main, xlab = xlab, ylab = ylab, legend = legend)
+      } else if (requireNamespace("mypack", quietly = TRUE)) {
+        mypack::bp3d(z, x, y, main = main, xlab = xlab, ylab = ylab,
+                     legend = legend)
+      } else {
+        warning("package 'mypack' is required for the 3D interaction plot")
+      }
+    } # End both IVs factor
+
+    ## x or z factor
+    if (mod_sub == "zfactor" || mod_sub == "xfactor") {
+      if (!requireNamespace("ggplot2", quietly = TRUE) ||
+          !requireNamespace("reshape2", quietly = TRUE)) {
+        stop("packages 'ggplot2' and 'reshape2' are required for this plot")
+      }
+
+      dx1 <- data.frame(
+        x2 = factor(rep(levels(x2), each = 20), levels = levels(x2)),
+        x1 = rep(seq(min(x1, na.rm = TRUE), max(x1, na.rm = TRUE),
+                     length.out = 20), times = nlevels(x2))
+      )
+      probs <- predict(mod, newdata = dx1, type = "probs", se = FALSE)
+      pp <- cbind(dx1, probs)
+      lpp <- reshape2::melt(pp, id.vars = c("x2", "x1"),
+                            value.name = "probability")
+
+      ## raw observations for each response class, colored like the legend
+      lev_y <- levels(lpp$variable)
+      raw <- do.call(rbind, lapply(lev_y, function(k) {
+        data.frame(x1 = x1, x2 = x2, variable = k,
+                   probability = as.integer(as.character(y) == k))
+      }))
+      raw$variable <- factor(raw$variable, levels = lev_y)
+
+      ## plot
+      p <- ggplot2::ggplot(lpp, ggplot2::aes(x = x1, y = probability,
+                                             colour = x2))
+      p <- p + ggplot2::geom_line() +
+        ggplot2::geom_jitter(
+          data = raw,
+          ggplot2::aes(x = x1, y = probability, colour = x2),
+          width = 0.15, height = 0, size = 0.8, alpha = 0.45,
+          show.legend = TRUE) +
+        ggplot2::facet_grid(variable ~ .)
+      p <- p + ggplot2::theme(
+        panel.background = ggplot2::element_rect(fill = NA))
+      p <- p + ggplot2::ylab(ylab) + ggplot2::xlab(xlab) +
+        ggplot2::labs(title = main) +
+        ggplot2::scale_y_continuous(breaks = seq(0, 1, length.out = 11))
+      p <- p + ggplot2::scale_colour_discrete(
+        name = title,
+        guide = ggplot2::guide_legend(
+          override.aes = list(linetype = 0, shape = 15, size = 4,
+                              alpha = 1)))
+      p <- p + ggplot2::theme(
+        legend.position = "right",
+        legend.justification = c(0, 1),
+        axis.title.y = ggplot2::element_text(vjust = 1),
+        axis.title.x = ggplot2::element_text(vjust = -0.4))
+      print(p)
+    } # End x or z is factor
+
+    ## both IVs metric
+    if (mod_sub == "2metricIVs") {
+      if (!requireNamespace("ggplot2", quietly = TRUE) ||
+          !requireNamespace("reshape2", quietly = TRUE)) {
+        stop("packages 'ggplot2' and 'reshape2' are required for this plot")
+      }
+
+      predz <- quantile(x2, quantiles_z, na.rm = TRUE)
+      dx1 <- data.frame(
+        x2 = rep(predz, each = 240),
+        x1 = rep(seq(min(x1, na.rm = TRUE), max(x1, na.rm = TRUE),
+                     length.out = 120), times = length(predz))
+      )
+      probs <- predict(mod, newdata = dx1, type = "probs", se = FALSE)
+      pp <- cbind(dx1, probs)
+      lpp <- reshape2::melt(pp, id.vars = c("x2", "x1"),
+                            value.name = "probability")
+
+      ## the legend additionally encodes the 0 and 1 quantiles so that the
+      ## full color gradient can be decoded; lines are only drawn for the
+      ## quantiles in quantiles_z
+      leg_q <- sort(unique(c(0, quantiles_z, 1)))
+      legz <- round(quantile(x2, leg_q, na.rm = TRUE), 2)
+      keep <- !duplicated(legz)
+      leg_q <- leg_q[keep]
+      legz <- legz[keep]
+      lpp$x2 <- factor(as.character(round(lpp$x2, 2)),
+                       levels = as.character(legz))
+
+      legtext <- as.expression(lapply(seq_along(leg_q), function(i) {
+        quantile_label(leg_q[i], legz[i])
+      }))
+
+      ## assign each observation to the nearest legend quantile and build
+      ## raw observations for each response class, colored like the legend
+      zgroup <- as.character(legz[apply(abs(outer(x2, legz, "-")), 1,
+                                        which.min)])
+      lev_y <- levels(lpp$variable)
+      raw <- do.call(rbind, lapply(lev_y, function(k) {
+        data.frame(x1 = x1,
+                   x2 = factor(zgroup, levels = as.character(legz)),
+                   variable = k,
+                   probability = as.integer(as.character(y) == k))
+      }))
+      raw$variable <- factor(raw$variable, levels = lev_y)
+
+      ## plot
+      p <- ggplot2::ggplot(lpp, ggplot2::aes(x = x1, y = probability,
+                                             colour = x2))
+      p <- p + ggplot2::geom_line() +
+        ggplot2::geom_jitter(
+          data = raw,
+          ggplot2::aes(x = x1, y = probability, colour = x2),
+          width = 0.15, height = 0, size = 0.8, alpha = 0.45,
+          show.legend = TRUE) +
+        ggplot2::facet_grid(variable ~ .)
+      p <- p + ggplot2::theme(
+        panel.background = ggplot2::element_rect(fill = NA))
+      p <- p + ggplot2::labs(title = main) +
+        ggplot2::scale_y_continuous(breaks = seq(0, 1, length.out = 11)) +
+        ggplot2::ylab(ylab) + ggplot2::xlab(xlab)
+      p <- p + ggplot2::scale_colour_discrete(
+        name = title, labels = legtext, drop = FALSE,
+        guide = ggplot2::guide_legend(
+          override.aes = list(linetype = 0, shape = 15, size = 4,
+                              alpha = 1)))
+      p <- p + ggplot2::theme(
+        legend.position = "right",
+        legend.justification = c(0, 1),
+        axis.title.y = ggplot2::element_text(vjust = 1),
+        axis.title.x = ggplot2::element_text(vjust = -0.4))
+      print(p)
+    } # End both IVs metric
+  } # End multinomial
+
+  ## Model output
+  print(summary(mod))
+
+  ## NA report
+  if (sumNA == 1) {
+    warning(sumNA, " case was deleted due to missing values in x, y, and/or z")
   }
-}# END both IVs metric
-}# End GLM
+  if (sumNA > 1) {
+    warning(sumNA, " cases were deleted due to missing values in x, y, and/or z")
+  }
 
-## polychotous IV (MNL)
-if(mod_main=="nlm"){
-library(ggplot2)
-library(nnet)
-library(reshape2)
-library(mypack)
-
-if(interaction==T){ mod<-multinom(y~x*z);coef<-mod$wts}
-if(interaction==F){ mod<-multinom(y~x+z);coef<-mod$wts}
-# both IVs factor
-if(mod_sub=="2factorIVs") {
-bp3d(z,x,y,main=main,xlab=xlab,ylab=ylab,legend=legend)
-} # END both IVs factor
-
-# x or z faktor
-if(mod_sub=="zfactor"|mod_sub=="xfactor"){
-  # x metric z faktor
-  if(mod_sub=="zfactor"){x1<-x; x2<-factor(z)}
-  # z metric x faktor
-  if(mod_sub=="xfactor"){x2<-factor(x); x1<-z}
-
-  if(interaction==T){ ml<-data.frame(y=y,x2=x2,x1=x1);model <- multinom(y~ x2 * x1, data = ml)}
-  if(interaction==F){ ml<-data.frame(y=y,x2=x2,x1=x1);model <- multinom(y~ x2 + x1, data = ml)}
-
-  zv <- summary(model)$coefficients/summary(model)$standard.errors
-  p <- (1 - pnorm(abs(zv), 0, 1)) * 2
-  dx2 <- data.frame(x2 = levels(factor(x2)), x1 = mean(ml$x1))
-  predict(model, newdata = dx2, "probs")
-  dx1 <- data.frame(x2 = rep(levels(factor(x2)), each = 20), x1 = rep(seq(min(x1,na.rm=T),max(x1,na.rm=T),length=20),length(levels(factor(x2)))))
-  pp.x1 <- cbind(dx1, predict(model, newdata = dx1, type = "probs", se = TRUE))
-  by(pp.x1[, 3:5], pp.x1$x2, colMeans)
-  lpp <- melt(pp.x1, id.vars = c("x2", "x1"), value.name = "probability")
-  # plot
-  plot<-ggplot(lpp, aes(x = x1, y = probability, colour = x2)) 
-  plot<- plot + geom_line() + facet_grid(variable ~.)+theme(panel.background = element_rect(fill=NA))
-  plot<-plot +ylab(ylab)+xlab(xlab)+labs(title=main)+scale_y_continuous(breaks=seq(0,1,length=11))
-  plot<- plot + scale_colour_discrete(name = title)
-  plot<- plot + theme(axis.title.y=element_text(vjust=1)) +theme(axis.title.x=element_text(vjust=-0.4))
-  print(plot)
-}# END x or z is factor
-
-# both IVs metric
-if(mod_sub=="2metricIVs"){
-  x1<-x;x2<-z
-  predz<-quantile(x2,quantiles_z,na.rm=T)
-  if(interaction==T){ ml<-data.frame(y=y,x2=x2,x1=x1);model <- multinom(y~ x2 * x1, data = ml)}
-  if(interaction==F){ ml<-data.frame(y=y,x2=x2,x1=x1);model <- multinom(y~ x2 + x1, data = ml)}
-
-  zv <- summary(model)$coefficients/summary(model)$standard.errors
-  p <- (1 - pnorm(abs(zv), 0, 1)) * 2
-  dx2 <- data.frame(x2 = predz, x1 = mean(ml$x1))
-  dx1 <- data.frame(x2 = rep(predz, each = 240), x1 = rep(seq(min(x1,na.rm=T),max(x1,na.rm=T),length=120),length(predz)))
-  pp.x1 <- cbind(dx1, predict(model, newdata = dx1, type = "probs", se = TRUE))
-  lpp <- melt(pp.x1, id.vars = c("x2", "x1"), value.name = "probability")
-  lpp$x2<-factor(lpp$x2,levels(factor(lpp$x2)),levels(factor(round(lpp$x2,2))))
-  #if(!is.null(title)) title<-paste("Value in",title_z)
-  legtext<-NULL
-  for(i in 1:length(quantiles_z)){legtext[i] <-as.expression(bquote(.(title_z)[.(quantiles_z[i])] == .(round(predz[i],2))))}
-  # plot
-  plot<-ggplot(lpp, aes(x = x1, y = probability, colour = x2)) 
-  plot<- plot + geom_line() + facet_grid(variable ~.)+theme(panel.background = element_rect(fill=NA))
-  plot<-plot +labs(title=main)+scale_y_continuous(breaks=seq(0,1,length=11))+ylab(ylab)+xlab(xlab)
-  plot<- plot + scale_colour_discrete(name=title,breaks=levels(lpp$x2),labels=legtext)
-  plot<- plot + scale_fill_discrete(breaks=predz,labels=legtext)
-  plot<- plot + theme(axis.title.y=element_text(vjust=1)) +theme(axis.title.x=element_text(vjust=-0.4))
-  print(plot)
-}# END both IVs metric
-} # END MNL
-
-## Model output
-print(summary(mod))
-## NA report
-if(sumNA==1) warning(paste(sumNA,"case was deleted, due to missings in x, y, and/or z"))
-if(sumNA>1) warning(paste(sumNA,"cases where deleted, due to missings in x, y, and/or z"))
+  invisible(mod)
 }
-
