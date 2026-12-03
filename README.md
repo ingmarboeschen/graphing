@@ -72,38 +72,28 @@ itemplot(x,main="itemplot()",labels=c("I fully\n disagree","I fully\n agree"))
 ``` 
 <img src="./preview/itemplot1.png" height="150"><img src="./preview/itemplot2.png" height="150">
 
-### multireg()
+### multireg(), draw model results for one dependent variable (metric, binary, or factor) and two independent variables
 ```r
-# create variables
+# create independent variables
 metricY <- rnorm(100)
 metricX1 <- rnorm(100)
 metricX2 <- rnorm(100)
-binaryY <- rbinom(100, 1, .5)
-factorY <- factor(sample(paste("Category", 1:3), 100, TRUE))
 factorX1 <- factor(sample(paste("Level X1", 1:3), 100, TRUE))
 factorX2 <- factor(sample(paste("Level X2", 1:3), 100, TRUE))
+# create dependent variables
 metricY <- metricX1 * metricX2 + rnorm(100)
-multireg(metricY, metricX1, metricX2, col = c("red", "grey", "green"))
 binaryY <- ifelse(((metricX1 * metricX2) + rnorm(100)) > 0, 1, 0)
+factorY <- factor(sample(paste("Category", 1:3), 100, TRUE))
 # use multireg
-multireg(metricY, metricX1, metricX2, legend = TRUE,
-         main = "metric Y ~ metric X1 * metric X2")
-multireg(metricY, metricX1, factorX2, legend = TRUE, title = NULL,
-         main = "metric Y ~ metric X1 * factor X2")
-multireg(metricY, factorX1, factorX2, legend = TRUE,
-         main = "metric Y ~ factor X1 * factor X2")
-multireg(binaryY, metricX1, metricX2, legend = TRUE,
-         main = "binary Y ~ metric X1 * metric X2")
-multireg(binaryY, metricX1, factorX2, legend = FALSE, title = NULL,
-         main = "binary Y ~ metric X1 * factor X2")
-multireg(binaryY, factorX1, factorX2, legend = TRUE,
-         main = "binary Y ~ factor X1 * factor X2")
-multireg(factorY, metricX1, metricX2, legend = TRUE,
-         main = "factor Y ~ metric X1 * metric X2")
-multireg(factorY, metricX1, factorX2, legend = TRUE,
-         main = "factor Y ~ metric X1 * factor X2")
-multireg(factorY, factorX1, factorX2, legend = TRUE,
-         main = "factor Y ~ factor X1 * factor X2")
+multireg(metricY, metricX1, metricX2, main = "metric Y ~ metric X1 * metric X2")
+multireg(metricY, metricX1, factorX2, main = "metric Y ~ metric X1 * factor X2")
+multireg(metricY, factorX1, factorX2, main = "metric Y ~ factor X1 * factor X2")
+multireg(binaryY, metricX1, metricX2, main = "binary Y ~ metric X1 * metric X2")
+multireg(binaryY, metricX1, factorX2, main = "binary Y ~ metric X1 * factor X2")
+multireg(binaryY, factorX1, factorX2, main = "binary Y ~ factor X1 * factor X2")
+multireg(factorY, metricX1, metricX2, main = "factor Y ~ metric X1 * metric X2")
+multireg(factorY, metricX1, factorX2, main = "factor Y ~ metric X1 * factor X2")
+multireg(factorY, factorX1, factorX2, main = "factor Y ~ factor X1 * factor X2")
 
 ``` 
 <img src="./preview/multireg.gif" height="400">
