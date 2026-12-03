@@ -106,7 +106,7 @@ multireg(factorY, factorX1, factorX2, legend = TRUE,
          main = "factor Y ~ factor X1 * factor X2")
 
 ``` 
-<img src="./preview/multireg.gif" height="150">
+<img src="./preview/multireg.gif" height="400">
 
 
 ### CIV(), confidence interval violin plot
