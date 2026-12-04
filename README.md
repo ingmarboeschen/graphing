@@ -2,7 +2,7 @@
 This package contains some convenient graphic functions for the statistical software R.
 
 ### Built With
-* [R Core 3.6](https://www.r-project.org)
+* [R Core 4.3](https://www.r-project.org)
 * [devtools](https://github.com/r-lib/devtools) package
 
 ### Depends on
