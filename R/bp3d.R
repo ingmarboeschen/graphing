@@ -19,7 +19,7 @@
 #' @examples
 #' x <- sample(paste("time",1:4),240,T)
 #' z <- rep(c("A","B"),each=120)
-#' y <- paste("answer",sample(1:7,240,T))
+#' y <- factor(paste("answer",sample(1:7,240,T)))
 #' bp3d(x,z,y,main="bp3d()",xlab="treatment group")
 
 ### 
@@ -71,15 +71,20 @@ rect(xseq[i],-0.015,xseq[i+1],1.015,col=rep(boxcol,length(levels(x)))[i],border=
 par(xpd=F)
 }
 # add barbplot
-barplot(btable,col=col,space=spacing,main=main,xlab=xlab,ylab=ylab,ylim=c(0,1.075),add=T)
+barplot(btable,col=col,space=spacing,ylim=c(0,1.075),add=T)
+# title and axis labels (barplot(add=TRUE) ignores them)
+title(main=main,xlab=xlab,ylab=ylab)
 # x-axis
 max <- (length(levels(z))-1)*(length(levels(x)))*space+(length(levels(x))-1)*space*factor_space+(length(levels(x)))*(length(levels(z)))
 start <- ((length(levels(z))-2)*space+length(levels(z))/2)
 end <- max-start
 axis(3,seq(start,end,length=length(levels(x))),levels(x), lwd=0,padj=2.5)
 # legend
-if(legend==TRUE&locator=="topright") legend(max+space*factor_space/2,1.02,levels(y)[length(col):1],col=col[length(col):1],bty="n",pch=16)
-if(legend==TRUE&locator!="topright") legend(locator,1.02,levels(y)[length(col):1],col=col[length(col):1],bty="n",pch=16)
+if(legend==TRUE){
+	legcol <- rep(col,length.out=length(levels(y)))
+	if(locator=="topright") legend(max+space*factor_space/2,1.02,levels(y),col=legcol,bty="n",pch=16)
+	if(locator!="topright") legend(locator,1.02,levels(y),col=legcol,bty="n",pch=16)
+}
 # Missing message
 miss <- sum(rowSums(is.na(data.frame(x,z,y)))>0)
 if(miss==1) print(paste(miss,"case was ignored due to missing value/s"))
