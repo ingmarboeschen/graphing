@@ -17,6 +17,8 @@ Imports:
     RColorBrewer,
     rorcid,
     future.apply,
+    xml2,
+    httr2,
     openNLP,
     NLP
 License: CC0
