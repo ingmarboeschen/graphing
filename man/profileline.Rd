@@ -10,12 +10,13 @@ profileline(
   type = "Median",
   groupnames = levels(factor(group)),
   main = "",
-  col = 2:(length(unique(group)) + 1),
+  col = 2:(length(levels(factor(group))) + 1),
   pch = 1:length(levels(factor(group))),
   lty = 1:length(levels(factor(group))),
   lwd = 2,
   grid = TRUE,
   space_left = max(nchar(names(matrix)))/3 + 2.5,
+  space_right = 2,
   xlab = "",
   labels = "",
   extreme = FALSE,
@@ -54,7 +55,9 @@ profileline(
 
 \item{grid}{draw grid}
 
-\item{space_left}{space to y axis of first bar}
+\item{space_left}{white space on left side of graph}
+
+\item{space_right}{add white space on right side of graph}
 
 \item{xlab}{x axis label}
 

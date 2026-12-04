@@ -8,9 +8,10 @@ stacked.area.chart(
   x,
   type = "area",
   col = NULL,
-  xpos.text = dim(x)[1] + 0.1,
+  xpos.text = NULL,
   reorder = FALSE,
   labels = TRUE,
+  addFreq = TRUE,
   main = "",
   xlab = "",
   ylab = "",
@@ -23,28 +24,35 @@ stacked.area.chart(
 \arguments{
 \item{x}{2 dimensional frequency table}
 
+\item{type}{type of grapf ("area" or "line")}
+
 \item{col}{color of areas}
 
 \item{xpos.text}{x position of text}
 
-\item{type="area"}{type of grapf ("area" or "line")}
+\item{xlab}{x axis label}
+
+\item{ylab}{y axis label}
+
+\item{cex}{character expansation of area labels}
+
+\item{cex.axis}{character expansation of axis labels}
+
+\item{las}{las for y axis labels}
+
+\item{ylim}{limits of x axis}
 
 \item{labels=TRUE}{Logicical. If TRUE labels of areas are drawn on the right side of the plot}
 
 \item{reorder=FALSE}{Logical. If TRUE reorders by frequency of y}
-
-\item{xlab=""}{x axis label}
-
-\item{ylab=""}{y axis label}
-
-\item{cex=.9}{character expansation of area labels}
-
-\item{cex.axis=1}{character expansation of axis labels}
-
-\item{las=1}{las for y axis labels}
-
-\item{ylim=c(0, max(mat)}{limits of x axis}
 }
 \description{
 stacked area chart for 2 dimensional frequency tables
+}
+\examples{
+x<-sample(2010:2020,100000,T,.2+(1:11)*.5)
+y<-sample(paste("category",LETTERS[1:10]),100000,T)
+par(mar=c(4,4,2,15))
+stacked.area.chart(table(x,y),main="stacked.area.chart()",ylab="h(x)",xlab="year",reorder=T)
+stacked.area.chart(prop.table(table(x,y),m=1),main="stacked.area.chart()",ylab="f(x)",xlab="year",reorder=T)
 }

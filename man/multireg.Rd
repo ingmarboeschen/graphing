@@ -2,7 +2,7 @@
 % Please edit documentation in R/multireg.R
 \name{multireg}
 \alias{multireg}
-\title{Draws and estimates multiple regression model with two independent variables}
+\title{Draws and estimates a multiple regression model with two independent variables}
 \usage{
 multireg(
   y,
@@ -29,69 +29,93 @@ multireg(
 )
 }
 \arguments{
-\item{x}{# a numeric or factor variable}
+\item{y}{a numeric, binary or factor response variable}
 
-\item{z}{# a numeric or factor variable}
+\item{x}{a numeric or factor variable}
 
-\item{interaction=TRUE}{Logical. if TRUE calculates and draws model with interaction}
+\item{z}{a numeric or factor variable}
 
-\item{ylab=NULL}{y axis label}
+\item{interaction}{Logical. If \code{TRUE} calculates and draws the model
+with interaction}
 
-\item{xlab=NULL}{x axis label}
+\item{ylab}{y axis label; defaults to the name of \code{y}}
 
-\item{main=NULL}{main title}
+\item{xlab}{x axis label; defaults to the name of the variable on the x axis}
 
-\item{col=NULL}{color}
+\item{main}{main title}
 
-\item{xlim=NULL}{limits of x axis}
+\item{col}{color(s) used for points/groups; for metric \code{x} and \code{z}
+a vector of length at least 2 is used as the \code{colorRampPalette}
+anchor colors for points}
 
-\item{ylim=NULL}{limits of x axis}
+\item{xlim}{limits of the x axis}
 
-\item{lwd=2}{regression line width}
+\item{ylim}{limits of the y axis}
 
-\item{pch=16}{point character}
+\item{lwd}{regression line width}
 
-\item{legend=TRUE}{Logical, if TRUE draws legend}
+\item{pch}{point character}
 
-\item{locator="top"}{locatin of legend}
+\item{legend}{Logical. If \code{TRUE} draws a legend}
 
-\item{lty=NULL}{line type of legend elements}
+\item{locator}{(legacy) former legend location; the legend is now always
+drawn to the right of the plot with vertically stacked entries}
 
-\item{bty="n"}{box type of legend}
+\item{lty}{line type of the legend elements}
 
-\item{horiz=TRUE}{adjust legend text horizontally}
+\item{bty}{box type of the legend}
 
-\item{title=NULL}{legend title}
+\item{horiz}{(legacy) former horizontal legend layout; entries are now always
+stacked vertically}
 
-\item{shift=.15}{distance of groups in interactionplot}
+\item{title}{legend title; defaults to \code{"Quantiles of <variable>"} for
+two metric independent variables, \code{"Levels of <variable>"} when at
+least one independent variable is a factor, and \code{"Levels of <response>"}
+for the multinomial plot with two factor independent variables}
 
-\item{quantiles_z=c(.25, .5, .75)}{vector of quantiles to split z}
+\item{shift}{distance of the groups in the interaction plot}
 
-\item{colquant=2:(length(quantiles_z)+1)}{vector of colors for groups}
+\item{quantiles_z}{vector of quantiles used to split \code{z}; the legend
+additionally encodes the 0 and 1 quantiles so that the full color
+gradient is decodable}
+
+\item{colquant}{(legacy) vector of colors; quantile line colors are generated
+with \code{colorRampPalette} and this argument is not used for line colors}
+}
+\value{
+The fitted model, invisibly.
 }
 \description{
-Draws and estimates multiple regression model with two independent variables
+The function chooses a linear model, a logistic regression or a multinomial
+model depending on the scale of \code{y}, and draws the corresponding
+effect display with base graphics.
 }
 \examples{
 # create variables
-metricY<-rnorm(100)
-metricX1<-rnorm(100)
-metricX2<-rnorm(100)
-binaryY<-rbinom(100,1,.5)
-factorY<-factor(sample(paste("Category",1:3),100,T))
-factorX1<-factor(sample(paste("Level X1",1:3),100,T))
-factorX2<-factor(sample(paste("Level X2",1:3),100,T))
-metricY<metricX1*metricX2+rnorm(100)
-multireg(metricY,metricX1,metricX2)
-binaryY<-ifelse(((metricX1*metricX2)+rnorm(100))>0,1,0)
+metricX1 <- rnorm(100)
+metricX2 <- rnorm(100)
+factorX1 <- factor(sample(c("low", "medium", "high"), 100, TRUE), c("low", "medium", "high"))
+factorX2 <- factor(sample(paste("Group", 1:3), 100, TRUE))
+metricY <- metricX1 * metricX2 + rnorm(100)
+binaryY <- ifelse(((metricX1 * metricX2) + rnorm(100)) > 0, 1, 0)
+factorY <- factor(sample(paste("Category", 1:3), 100, TRUE))
 # use multireg
-multireg(metricY,metricX1,metricX2,legend=T,main="metric Y ~ metric X1 * metric X2")#
-multireg(metricY,metricX1,factorX2,legend=T,title=NULL,main="metric Y ~ metric X1 * factor X2")#
-multireg(metricY,factorX1,factorX2,legend=T,main="metric Y ~ factor X1 * factor X2")#
-multireg(binaryY,metricX1,metricX2,legend=,main="binary Y ~ metric X1 * metric X2")#
-multireg(binaryY,metricX1,factorX2,legend=F,title=NULL,main="binary Y ~ metric X1 * factor X2")#
-multireg(binaryY,factorX1,factorX2,legend=T,main="binary Y ~ factor X1 * factor X2")#
-multireg(factorY,metricX1,metricX2,legend=T,main="factor Y ~ metric X1 * metric X2")#
-multireg(factorY,metricX1,factorX2,legend=T,main="factor Y ~ metric X1 * factor X2")#
-multireg(factorY,factorX1,factorX2,legend=T,main="factor Y ~ factor X1 * factor X2")#
+multireg(metricY, metricX1, metricX2, legend = TRUE,
+         main = "metric Y ~ metric X1 * metric X2")
+multireg(metricY, metricX1, factorX2, legend = TRUE, title = NULL,
+         main = "metric Y ~ metric X1 * factor X2")
+multireg(metricY, factorX1, factorX2, legend = TRUE,
+         main = "metric Y ~ factor X1 * factor X2")
+multireg(binaryY, metricX1, metricX2, legend = TRUE,
+         main = "binary Y ~ metric X1 * metric X2")
+multireg(binaryY, metricX1, factorX2, legend = TRUE,
+         main = "binary Y ~ metric X1 * factor X2")
+multireg(binaryY, factorX1, factorX2, legend = TRUE,
+         main = "binary Y ~ factor X1 * factor X2")
+multireg(factorY, metricX1, metricX2, legend = TRUE,
+         main = "factor Y ~ metric X1 * metric X2")
+multireg(factorY, metricX1, factorX2, legend = TRUE,
+         main = "factor Y ~ metric X1 * factor X2")
+multireg(factorY, factorX1, factorX2, legend = TRUE,
+         main = "factor Y ~ factor X1 * factor X2")
 }

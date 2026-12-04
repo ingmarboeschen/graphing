@@ -4,15 +4,17 @@
 \alias{orcid2name}
 \title{orcid2name}
 \usage{
-orcid2name(x, useDB = TRUE)
+orcid2name(x, useDB = TRUE, api = TRUE)
 }
 \arguments{
-\item{x}{vector that contains a valid ORCID-address (e.g.: "https://orcid.org/0000-0003-1159-3991") and/or names}
+\item{x}{vector that contains a valid ORCID-address (e.g.: "https://orcid.org/0000-0003-1159-3991") and/or names.}
 
-\item{useDB}{logical. IF TRUE a self curated list with ORCIDs from within the PMC database is beeing used before connecting to the API to gather still missing ORCIDs}
+\item{useDB}{logical. IF TRUE a self curated list with ORCIDs from within the PMC database is used before connecting to the ORCiD api.}
+
+\item{api}{logical. IF TRUE the ORCID api is used to convert ORCiDs to names. Set to FALSE if no ORCiD authentification is possible.}
 }
 \description{
-function to convert ORCiD to name with orcid.org api (needs a valid ORCID token for OAuth authentication)
+Function to convert ORCiD to name with orcid.org api (needs a valid ORCID token for OAuth authentication)
 }
 \examples{
 orcid2name(c("https://orcid.org/0000-0003-1159-3991","Einstein, Albert"))

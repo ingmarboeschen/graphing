@@ -56,6 +56,6 @@ draws the conditioned freuqencies of a categorial variable on two further catego
 \examples{
 x <- sample(paste("time",1:4),240,T)
 z <- rep(c("A","B"),each=120)
-y <- paste("answer",sample(1:7,240,T))
+y <- factor(paste("answer",sample(1:7,240,T)))
 bp3d(x,z,y,main="bp3d()",xlab="treatment group")
 }

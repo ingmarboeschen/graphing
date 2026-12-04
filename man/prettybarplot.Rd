@@ -7,12 +7,12 @@
 prettybarplot(
   x,
   col = "standard",
-  ylab = "",
-  xlab = "",
+  ylab = NULL,
+  xlab = NULL,
   main = "",
   names = "",
   ylim = c(0, max(x) + max(x)/7),
-  box = TRUE,
+  box = FALSE,
   space = 0.2,
   border = "black",
   text = TRUE,
@@ -28,7 +28,8 @@ prettybarplot(
   bg.to = "white",
   axes = TRUE,
   cex.axis = par("cex.axis"),
-  cex.names = par("cex.axis")
+  cex.names = par("cex.axis"),
+  las = 1
 )
 }
 \arguments{
@@ -38,7 +39,7 @@ prettybarplot(
 
 \item{ylab}{y axis label}
 
-\item{xlab}{y axis label}
+\item{xlab}{x axis label}
 
 \item{main}{title}
 
@@ -79,15 +80,19 @@ prettybarplot(
 \item{cex.axis}{size of bar labels}
 
 \item{cex.names}{size of axis labels}
+
+\item{las}{rotation of y limts (1: horizontal, 3: vertical)}
 }
 \description{
 draws a barplot of a one or two dimensional frequency table with frequencies on top of bars and pretty background
 }
 \examples{
-x<-sample(paste("group",1:5),2000,T)
-y<-sample(c("car","bike","bus"),2000,T)
+x<-sample(paste("group",1:5),20000,T)
+y<-sample(c("car","bike","bus"),20000,T)
 # one dimensional barplot
+prettybarplot(cumsum(table(x)))
 prettybarplot(prop.table(table(x)))
 # two dimensional barplot
+prettybarplot(table(y,x))
 prettybarplot(prop.table(table(y,x),m=2))
 }
