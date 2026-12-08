@@ -21,11 +21,12 @@ multireg(
   locator = "top",
   lty = NULL,
   bty = "n",
-  horiz = TRUE,
   title = NULL,
   shift = 0.15,
   quantiles_z = c(0.25, 0.5, 0.75),
-  colquant = 2:(length(quantiles_z) + 1)
+  colquant = 2:(length(quantiles_z) + 1),
+  lowess = FALSE,
+  lowessOnly = FALSE
 )
 }
 \arguments{
@@ -65,9 +66,6 @@ drawn to the right of the plot with vertically stacked entries}
 
 \item{bty}{box type of the legend}
 
-\item{horiz}{(legacy) former horizontal legend layout; entries are now always
-stacked vertically}
-
 \item{title}{legend title; defaults to \code{"Quantiles of <variable>"} for
 two metric independent variables, \code{"Levels of <variable>"} when at
 least one independent variable is a factor, and \code{"Levels of <response>"}
@@ -81,6 +79,23 @@ gradient is decodable}
 
 \item{colquant}{(legacy) vector of colors; quantile line colors are generated
 with \code{colorRampPalette} and this argument is not used for line colors}
+
+\item{lowess}{Logical. If \code{TRUE} adds a lowess smoother to the plots.
+For a metric response the smoother is drawn for \code{y}; for a binary
+response it is drawn for the observed 0/1 values; for a multinomial
+response one smoother per response class is drawn for the observed class
+indicators. In plots with a factor independent variable, one lowess curve
+is drawn per factor level. With two metric independent variables, one
+lowess curve is drawn per quantile in \code{quantiles_z}, using the
+observations between the previous and the next quantile; the curves have
+the same colors as the model lines. Lowess needs a metric variable on the
+x axis, so it is not drawn when both independent variables are factors.}
+
+\item{lowessOnly}{Logical. If \code{TRUE} the model lines/curves are hidden
+and only the lowess smoother is shown; the lowess lines are then solid
+instead of dashed. With two metric independent variables the legend
+describes the quantile windows of the lowess curves. This implies
+\code{lowess = TRUE}.}
 }
 \value{
 The fitted model, invisibly.
@@ -102,18 +117,24 @@ factorY <- factor(sample(paste("Category", 1:3), 100, TRUE))
 # use multireg
 multireg(metricY, metricX1, metricX2, legend = TRUE,
          main = "metric Y ~ metric X1 * metric X2")
+multireg(metricY, metricX1, metricX2, legend = TRUE, lowess = TRUE,
+         main = "metric Y ~ metric X1 * metric X2 with lowess")
 multireg(metricY, metricX1, factorX2, legend = TRUE, title = NULL,
          main = "metric Y ~ metric X1 * factor X2")
 multireg(metricY, factorX1, factorX2, legend = TRUE,
          main = "metric Y ~ factor X1 * factor X2")
 multireg(binaryY, metricX1, metricX2, legend = TRUE,
          main = "binary Y ~ metric X1 * metric X2")
+multireg(binaryY, metricX1, metricX2, legend = TRUE, lowess = TRUE,
+         main = "binary Y ~ metric X1 * metric X2 with lowess")
 multireg(binaryY, metricX1, factorX2, legend = TRUE,
          main = "binary Y ~ metric X1 * factor X2")
 multireg(binaryY, factorX1, factorX2, legend = TRUE,
          main = "binary Y ~ factor X1 * factor X2")
 multireg(factorY, metricX1, metricX2, legend = TRUE,
          main = "factor Y ~ metric X1 * metric X2")
+multireg(factorY, metricX1, metricX2, legend = TRUE, lowess = TRUE,
+         main = "factor Y ~ metric X1 * metric X2 with lowess")
 multireg(factorY, metricX1, factorX2, legend = TRUE,
          main = "factor Y ~ metric X1 * factor X2")
 multireg(factorY, factorX1, factorX2, legend = TRUE,
