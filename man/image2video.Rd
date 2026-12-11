@@ -2,7 +2,7 @@
 % Please edit documentation in R/Image2Video.R
 \name{image2video}
 \alias{image2video}
-\title{Convert an image sequence to a video or animated gif}
+\title{Convert an image sequence to a video or an animated GIF}
 \usage{
 image2video(
   folder = getwd(),
@@ -14,25 +14,46 @@ image2video(
 )
 }
 \arguments{
-\item{folder}{folder with image sequence}
+\item{folder}{Folder containing the image sequence.}
 
-\item{i.format}{image format (png, jpeg, pdf only working for gif conversion)}
+\item{i.format}{Image format of the input files, e.g. \code{"png"},
+\code{"jpeg"} or \code{"pdf"}. PDF input can only be converted to GIF.}
 
-\item{container}{movie container: mp4, mov, avi, gif}
+\item{container}{Output container: one of \code{"mp4"}, \code{"mov"},
+\code{"avi"} or \code{"gif"}.}
 
-\item{fps}{frames per second used}
+\item{fps}{Frames per second in the output.}
 
-\item{last}{length of last frame in seconds}
+\item{last}{Length of the last frame in seconds.}
 
-\item{loop}{loop gif (0=True,1=False)}
-
-\item{cex}{text size}
+\item{loop}{GIF looping: \code{0} loops forever, \code{1} plays once.}
+}
+\value{
+The function is called for its side effect (the created file) and
+  returns \code{NULL} invisibly.
 }
 \description{
-requires ffmpeg for video conversion: https://www.ffmpeg.org/
+Combines consecutively numbered images in a folder into a video file or an
+animated GIF. Images are typically created by \code{\link{ani.barplot}} with
+a \code{folder} argument, but any sequence of images with a common format
+works.
+}
+\details{
+Video creation requires \command{ffmpeg} (\url{https://www.ffmpeg.org/}) and
+GIF creation requires ImageMagick's \command{convert} on the system path.
+The working directory is changed to \code{folder} while the files are
+processed.
 }
 \examples{
-x<-sample(paste("group",LETTERS[1:5]),200,T)
-ani.barplot(prop.table(table(x)),folder="ani.barplot",format="png")
-image2video(folder="./ani.barplot",cont="mov",i.f="png")
+\dontrun{
+# Create 100 PNG frames in a temporary folder ...
+folder <- file.path(tempdir(), "ani.barplot")
+set.seed(1)
+x <- sample(paste("group", LETTERS[1:5]), 200, TRUE)
+ani.barplot(prop.table(table(x)), folder = folder, format = "png")
+
+# ... and combine them to a video or GIF
+image2video(folder = folder, i.format = "png", container = "mp4")
+image2video(folder = folder, i.format = "png", container = "gif")
+}
 }

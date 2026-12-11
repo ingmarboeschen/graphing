@@ -2,7 +2,7 @@
 % Please edit documentation in R/worldmap2.R
 \name{worldmap2}
 \alias{worldmap2}
-\title{worldmap2}
+\title{World map of country frequencies and connections}
 \usage{
 worldmap2(
   country,
@@ -23,49 +23,69 @@ worldmap2(
 )
 }
 \arguments{
-\item{country}{a list with vectors or a frequency table of country names}
+\item{country}{A list of country-name vectors, one per case, or a frequency
+table of country names.}
 
-\item{connect}{logical. If TRUE draws country connections}
+\item{connect}{Logical. If \code{TRUE}, country connections are drawn.}
 
-\item{connections}{an optional vector with connections seperated with " - " (e.g.: "Germany - USA")}
+\item{connections}{Optional vector of connections separated by \code{" - "}
+(e.g. \code{"Germany - USA"}). If \code{NULL}, connections are derived from
+the co-occurrence of countries in \code{country}.}
 
-\item{reduce2country}{character. reduces connections to those of one specific country}
+\item{reduce2country}{Optional character vector with one country; if given,
+only connections involving this country are drawn.}
 
-\item{region}{one of: ('eurasia' 'africa' 'latin america' 'north america' 'uk' 'oceania' 'asia')}
+\item{region}{Optional map region: one of \code{"eurasia"},
+\code{"africa"}, \code{"latin america"}, \code{"north america"},
+\code{"uk"}, \code{"oceania"} or \code{"asia"}.}
 
-\item{main}{title}
+\item{main}{Main title of the map.}
 
-\item{ocean}{ocean color}
+\item{ocean}{Color of the ocean.}
 
-\item{missingCol}{color of non present countries}
+\item{missingCol}{Color of countries without data.}
 
-\item{legend}{logical. If TRUE legends are drawn}
+\item{legend}{Logical. If \code{TRUE}, legends are drawn.}
 
-\item{xpd}{logical. If TRUE ocean color is set to background color}
+\item{xpd}{Logical. If \code{TRUE}, the ocean color is used as the plot
+background.}
 
-\item{mar}{mar adjustment}
+\item{mar}{Margin adjustment passed to \code{\link[graphics]{par}}.}
 
-\item{mai}{mai adjustment}
+\item{mai}{Inner margin adjustment passed to \code{\link[graphics]{par}}.}
 
-\item{palette}{colour palette from brewer.pal(). 
-One of 'Blues', 'BuGn', 'BuPu', 'GnBu', 'Greens', 'Greys', 
-'Oranges', 'OrRd', 'PuBu', 'PuBuGn', 'PuRd', 'Purples', 
-'RdPu', 'Reds', 'YlGn', 'YlGnBu', 'YlOrBr', 'YlOrRd', 
-'BrBG', 'PiYG', 'PRGn', 'PuOr', 'RdBu', 'RdGy', 'RdYlBu', 
-'RdYlGn' 'Spectral'}
+\item{palette}{Color palette from \code{RColorBrewer::brewer.pal()}. One of
+\code{"Blues"}, \code{"BuGn"}, \code{"BuPu"}, \code{"GnBu"},
+\code{"Greens"}, \code{"Greys"}, \code{"Oranges"}, \code{"OrRd"},
+\code{"PuBu"}, \code{"PuBuGn"}, \code{"PuRd"}, \code{"Purples"},
+\code{"RdPu"}, \code{"Reds"}, \code{"YlGn"}, \code{"YlGnBu"},
+\code{"YlOrBr"}, \code{"YlOrRd"}, \code{"BrBG"}, \code{"PiYG"},
+\code{"PRGn"}, \code{"PuOr"}, \code{"RdBu"}, \code{"RdGy"},
+\code{"RdYlBu"}, \code{"RdYlGn"} or \code{"Spectral"}.}
 
-\item{legend1adjust}{adjust y position of upper legend and title}
+\item{legend1adjust}{Vertical adjustment of the upper legend and the title.}
 
-\item{legend2adjust}{adjust y position of lower legend}
+\item{legend2adjust}{Vertical adjustment of the lower legend.}
+}
+\value{
+Invisibly, a list with the sorted frequency table(s):
+  \code{countryFreq} and, if connections were drawn, \code{connectionFreq}.
 }
 \description{
-worldmap2
+Draws a world map in which countries are shaded according to how often they
+occur in \code{country}. If \code{connect = TRUE}, lines between country
+centroids show how often pairs of countries occur together, with line width
+and color encoding the connection frequency. Input can be a list of country
+vectors (one vector per case) or an existing frequency table.
 }
 \examples{
-worldmap2(country=list(c("Germany","Austria","S. Korea"),
-c("Germany","Domenican Rep.","S. Korea"),c("Germany","Austria","S. Korea"),
-c("Germany","Spain"),c("Germany","Spain"),c("United States","Germany"),
-c("Germany","Cuba","Bolivia","South Africa")),reduce2country="USA",
-          #connections=list("NA"," - ",c("Germany - USA","Germany - Peru"),"Germany - USA","Germany - Austria","Germany - USA","Germany - USA"),legend=T,xpd=F,
-          legend1=-10,legend2=-15)
+\donttest{
+# Frequency of countries
+worldmap2(country = c("Germany", "France", "Germany", "Spain"))
+
+# Connections between countries within cases
+worldmap2(country = list(c("Germany", "France"),
+                         c("Germany", "Spain"),
+                         c("France", "Spain")))
+}
 }

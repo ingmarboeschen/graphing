@@ -2,7 +2,7 @@
 % Please edit documentation in R/prettybarplot.R
 \name{prettybarplot}
 \alias{prettybarplot}
-\title{prettybarplot}
+\title{Barplot with values on top of the bars}
 \usage{
 prettybarplot(
   x,
@@ -33,66 +33,83 @@ prettybarplot(
 )
 }
 \arguments{
-\item{x}{a one or two dimensional frequency table}
+\item{x}{A one- or two-dimensional frequency table.}
 
-\item{col}{color of bars}
+\item{col}{Color(s) of the bars. \code{"standard"} uses a grey or light blue
+palette depending on the dimension of \code{x}.}
 
-\item{ylab}{y axis label}
+\item{ylab}{Label of the y axis. If \code{NULL}, a label is chosen
+automatically from the frequencies.}
 
-\item{xlab}{x axis label}
+\item{xlab}{Label of the x axis.}
 
-\item{main}{title}
+\item{main}{Main title of the plot.}
 
-\item{names}{name of bars/bar groups (in 2 dimensional table)}
+\item{names}{Names of the bars or bar groups (for two-dimensional tables).}
 
-\item{ylim}{y-axis limits}
+\item{ylim}{Limits of the y axis.}
 
-\item{box}{draw box around plot}
+\item{box}{Logical. If \code{TRUE}, a box is drawn around the plot.}
 
-\item{space}{space between bars}
+\item{space}{Space between the bars.}
 
-\item{border}{border color of bars}
+\item{border}{Border color of the bars.}
 
-\item{text}{draw text on bars}
+\item{text}{Logical. If \code{TRUE}, frequencies are printed on the bars.}
 
-\item{cex}{text size}
+\item{cex}{Character expansion of the text on the bars.}
 
-\item{coltext}{color of text on bars}
+\item{coltext}{Color of the text on the bars.}
 
-\item{pre}{pre text for absolute frequencies}
+\item{pre}{Prefix for absolute frequencies.}
 
-\item{post}{post text for relative frequencies}
+\item{post}{Suffix for relative frequencies.}
 
-\item{digit}{digits to draw percentual frequencies with}
+\item{digit}{Number of decimal places for percentage frequencies.}
 
-\item{legend}{Logical. If TRUE draws legend}
+\item{legend}{Logical. If \code{TRUE}, a legend is drawn for two-dimensional
+tables.}
 
-\item{bg}{draw background}
+\item{bg}{Logical. If \code{TRUE}, a background gradient is drawn.}
 
-\item{bg.increase}{top-down increase/decrease in background color}
+\item{bg.increase}{Logical. If \code{TRUE}, the background gets lighter from
+top to bottom.}
 
-\item{bg.from}{background starting color}
+\item{bg.from}{Start color of the background gradient.}
 
-\item{bg.to}{background end color}
+\item{bg.to}{End color of the background gradient.}
 
-\item{axes}{draw axes}
+\item{axes}{Logical. If \code{TRUE}, axes are drawn.}
 
-\item{cex.axis}{size of bar labels}
+\item{cex.axis}{Character expansion of the axis tick labels.}
 
-\item{cex.names}{size of axis labels}
+\item{cex.names}{Character expansion of the bar labels.}
 
-\item{las}{rotation of y limts (1: horizontal, 3: vertical)}
+\item{las}{Rotation of the y axis labels (1: horizontal, 3: vertical).}
+}
+\value{
+The function is called for its side effect (the plot) and returns
+  \code{NULL} invisibly.
 }
 \description{
-draws a barplot of a one or two dimensional frequency table with frequencies on top of bars and pretty background
+Draws a one- or two-dimensional frequency table as a barplot. Frequencies
+are printed on top of the bars, the y axis uses thousands separators and an
+optional background gradient makes the plot easier to read. With a
+two-dimensional table the bars are drawn side by side and a legend is added.
 }
 \examples{
-x<-sample(paste("group",1:5),20000,T)
-y<-sample(c("car","bike","bus"),20000,T)
-# one dimensional barplot
-prettybarplot(cumsum(table(x)))
+set.seed(1)
+x <- sample(paste("group", 1:5), 2000, TRUE)
+y <- sample(c("car", "bike", "bus"), 2000, TRUE)
+
+# one-dimensional barplot
+prettybarplot(table(x))
 prettybarplot(prop.table(table(x)))
-# two dimensional barplot
-prettybarplot(table(y,x))
-prettybarplot(prop.table(table(y,x),m=2))
+
+# two-dimensional barplot
+prettybarplot(table(y, x))
+prettybarplot(prop.table(table(y, x), margin = 2))
+}
+\seealso{
+\code{\link{ani.barplot}}
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/stacked.area.chart.R
 \name{stacked.area.chart}
 \alias{stacked.area.chart}
-\title{stacked area chart}
+\title{Stacked area chart}
 \usage{
 stacked.area.chart(
   x,
@@ -22,37 +22,58 @@ stacked.area.chart(
 )
 }
 \arguments{
-\item{x}{2 dimensional frequency table}
+\item{x}{A two-dimensional frequency table (rows = x axis, columns =
+stacked groups).}
 
-\item{type}{type of grapf ("area" or "line")}
+\item{type}{Type of graph: \code{"area"} for a stacked area chart or
+\code{"line"} for one line per group.}
 
-\item{col}{color of areas}
+\item{col}{Colors of the areas or lines. If \code{NULL}, a
+\code{RColorBrewer} palette is used.}
 
-\item{xpos.text}{x position of text}
+\item{xpos.text}{x position of the group labels.}
 
-\item{xlab}{x axis label}
+\item{reorder}{Logical. If \code{TRUE}, groups are reordered by their
+frequency in the last row.}
 
-\item{ylab}{y axis label}
+\item{labels}{Logical. If \code{TRUE}, group labels are drawn to the right
+of the plot.}
 
-\item{cex}{character expansation of area labels}
+\item{addFreq}{Logical. Kept for backwards compatibility; labels are derived
+from the frequencies of \code{x}.}
 
-\item{cex.axis}{character expansation of axis labels}
+\item{main}{Main title of the plot.}
 
-\item{las}{las for y axis labels}
+\item{xlab}{Label of the x axis.}
 
-\item{ylim}{limits of x axis}
+\item{ylab}{Label of the y axis.}
 
-\item{labels=TRUE}{Logicical. If TRUE labels of areas are drawn on the right side of the plot}
+\item{cex}{Character expansion of the area labels.}
 
-\item{reorder=FALSE}{Logical. If TRUE reorders by frequency of y}
+\item{cex.axis}{Character expansion of the axis labels.}
+
+\item{las}{Rotation of the y axis labels.}
+
+\item{ylim}{Limits of the y axis.}
+}
+\value{
+The function is called for its side effect (the plot) and returns
+  \code{NULL} invisibly.
 }
 \description{
-stacked area chart for 2 dimensional frequency tables
+Draws a stacked area chart (or a set of lines) for a two-dimensional
+frequency table. The first dimension is used for the x axis (usually time or
+ordered categories), the second dimension defines the stacked groups. Labels
+for the groups can be placed to the right of the plot.
 }
 \examples{
-x<-sample(2010:2020,100000,T,.2+(1:11)*.5)
-y<-sample(paste("category",LETTERS[1:10]),100000,T)
-par(mar=c(4,4,2,15))
-stacked.area.chart(table(x,y),main="stacked.area.chart()",ylab="h(x)",xlab="year",reorder=T)
-stacked.area.chart(prop.table(table(x,y),m=1),main="stacked.area.chart()",ylab="f(x)",xlab="year",reorder=T)
+set.seed(1)
+x <- sample(2010:2020, 10000, TRUE)
+y <- sample(paste("category", LETTERS[1:10]), 10000, TRUE)
+par(mar = c(4, 4, 2, 15))
+stacked.area.chart(table(x, y), main = "stacked.area.chart()",
+                   ylab = "h(x)", xlab = "year", reorder = TRUE)
+stacked.area.chart(prop.table(table(x, y), margin = 1),
+                   main = "stacked.area.chart()", ylab = "f(x)",
+                   xlab = "year", reorder = TRUE)
 }

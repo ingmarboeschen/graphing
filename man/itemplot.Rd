@@ -2,7 +2,7 @@
 % Please edit documentation in R/itemplot.R
 \name{itemplot}
 \alias{itemplot}
-\title{itemplot}
+\title{Plot the distribution of a Likert-scaled item}
 \usage{
 itemplot(
   x,
@@ -29,37 +29,53 @@ itemplot(
 )
 }
 \arguments{
-\item{x}{a likert scaled factor variable}
+\item{x}{A Likert-scaled factor variable. An ordered factor is recommended,
+because its category order is used on the x axis.}
 
-\item{col}{color of bars}
+\item{col}{Color of the bars.}
 
-\item{col2}{color for mean and median}
+\item{col2}{Colors for the mean and the median.}
 
-\item{labels}{a vector of length 2 with low and high level labels}
+\item{labels}{Character vector of length 2 with labels for the lowest and
+highest response category.}
 
-\item{main}{title}
+\item{main}{Main title of the plot.}
 
-\item{dec}{decimal digits for percentage on bars}
+\item{dec}{Number of decimal places for the percentages on the bars.}
 
-\item{legend}{Logical. If TRUE draws legend}
+\item{legend}{Logical. If \code{TRUE}, a legend is drawn.}
 
-\item{decmean}{decimal digits for mean diplayed in legend}
+\item{decmean}{Number of decimal places for the mean in the legend.}
 
-\item{quant.type}{quantile type}
+\item{quant.type}{Quantile type passed to \code{\link[stats]{quantile}}.}
 
-\item{pt.cex}{median and mean point size}
+\item{pt.cex}{Point size of the median and mean symbols in the legend.}
 
-\item{values}{legend values}
+\item{values}{Legend values (currently not used, kept for backwards
+compatibility).}
 
-\item{legendtext}{legends text}
+\item{legendtext}{Expressions used as legend text.}
 
-\item{cex}{text size}
+\item{cex}{Character expansion of the text and the legend.}
+}
+\value{
+The function is called for its side effect (the plot) and returns
+  \code{NULL} invisibly.
 }
 \description{
-Function to draw distribution of Likert scaled item with relative frequencies, mean, 1., 2. and 3. quartile.
+Draws the relative frequencies of the response categories of a
+Likert-scaled item together with the mean, the median and the first and
+third quartile. It is intended for single items; use
+\code{\link{profileline}} to compare several items or groups.
 }
 \examples{
-x<-factor(sample(letters[1:6],100,T))
-itemplot(x,main="itemplot()",labels=c("I fully\n disagree","I fully\n agree"),legend=F)
-itemplot(x,main="itemplot()",labels=c("I fully\n disagree","I fully\n agree"))
+set.seed(1)
+x <- factor(sample(letters[1:6], 100, TRUE))
+itemplot(x, main = "itemplot()",
+         labels = c("I fully\n disagree", "I fully\n agree"))
+itemplot(x, main = "itemplot() without legend", legend = FALSE,
+         labels = c("I fully\n disagree", "I fully\n agree"))
+}
+\seealso{
+\code{\link{profileline}}
 }

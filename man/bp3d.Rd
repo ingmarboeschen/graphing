@@ -2,7 +2,7 @@
 % Please edit documentation in R/bp3d.R
 \name{bp3d}
 \alias{bp3d}
-\title{A barplot for 3 dimensional contingency tables}
+\title{Barplot for three-dimensional contingency tables}
 \usage{
 bp3d(
   x,
@@ -22,40 +22,50 @@ bp3d(
 )
 }
 \arguments{
-\item{x}{main categorical variable on x-axis}
+\item{x}{Main categorical variable on the x axis.}
 
-\item{z}{categorical sub variable on x axis}
+\item{z}{Categorical sub-variable on the x axis.}
 
-\item{y}{dependend categorical variable}
+\item{y}{Dependent categorical variable whose distribution is stacked.}
 
-\item{main}{title}
+\item{main}{Main title of the plot.}
 
-\item{ylab}{y axis label}
+\item{ylab}{Label of the y axis.}
 
-\item{xlab}{x axis label}
+\item{xlab}{Label of the x axis.}
 
-\item{col}{colors of bar segments}
+\item{col}{Colors of the bar segments.}
 
-\item{space}{space between bars within groups}
+\item{space}{Space between bars within groups.}
 
-\item{factor_space}{factor of space between groups}
+\item{factor_space}{Factor by which the space between groups is enlarged.}
 
-\item{left_space}{left space of bars}
+\item{left_space}{Additional space to the left of the first bar.}
 
-\item{box}{draw boxes behind goups of x}
+\item{box}{Logical. If \code{TRUE}, boxes are drawn behind the groups of
+\code{x}.}
 
-\item{boxcol}{color of boxes behind groups}
+\item{boxcol}{Colors of the boxes behind the groups.}
 
-\item{legend}{draw legend}
+\item{legend}{Logical. If \code{TRUE}, a legend for \code{y} is drawn.}
 
-\item{locator}{location of legend: "topright", "right" "bottomright"}
+\item{locator}{Location of the legend: \code{"topright"}, \code{"right"} or
+\code{"bottomright"}.}
+}
+\value{
+The function is called for its side effect (the plot) and returns
+  \code{NULL} invisibly.
 }
 \description{
-draws the conditioned freuqencies of a categorial variable on two further categorial variables
+Draws the frequencies of a categorical variable \code{y} conditioned on two
+further categorical variables \code{x} and \code{z}. Groups of \code{z} are
+nested within the levels of \code{x}; within each group the distribution of
+\code{y} is shown as a stacked bar.
 }
 \examples{
-x <- sample(paste("time",1:4),240,T)
-z <- rep(c("A","B"),each=120)
-y <- factor(paste("answer",sample(1:7,240,T)))
-bp3d(x,z,y,main="bp3d()",xlab="treatment group")
+set.seed(1)
+x <- sample(paste("time", 1:4), 240, TRUE)
+z <- rep(c("A", "B"), each = 120)
+y <- factor(paste("answer", sample(1:7, 240, TRUE)))
+bp3d(x, z, y, main = "bp3d()", xlab = "treatment group")
 }

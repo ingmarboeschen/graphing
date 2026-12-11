@@ -2,7 +2,7 @@
 % Please edit documentation in R/multi.line.R
 \name{multi.line}
 \alias{multi.line}
-\title{multi.line}
+\title{Multiple regression or LOWESS lines}
 \usage{
 multi.line(
   x,
@@ -28,53 +28,66 @@ multi.line(
 )
 }
 \arguments{
-\item{x}{independend metric variable}
+\item{x}{Independent metric variable.}
 
-\item{y}{dependend metric variable}
+\item{y}{Dependent metric variable.}
 
-\item{group}{grouping variable}
+\item{group}{Grouping variable defining the lines.}
 
-\item{main}{title}
+\item{main}{Main title of the plot.}
 
-\item{axes}{draw axes}
+\item{axes}{Logical. If \code{TRUE}, axes are drawn.}
 
-\item{xlab}{x axis label}
+\item{xlab}{Label of the x axis.}
 
-\item{ylab}{y axis label}
+\item{ylab}{Label of the y axis.}
 
-\item{xlim}{x axis limits}
+\item{xlim}{Limits of the x axis.}
 
-\item{ylim}{y axis limits}
+\item{ylim}{Limits of the y axis.}
 
-\item{points}{draw points}
+\item{points}{Logical. If \code{TRUE}, raw data points are drawn.}
 
-\item{col}{point color}
+\item{col}{Point and line colors, one per group.}
 
-\item{pch}{point character}
+\item{pch}{Point characters, one per group.}
 
-\item{cex}{point size}
+\item{cex}{Size of the points.}
 
-\item{lines}{draw lines}
+\item{lines}{Logical. If \code{TRUE}, lines are drawn.}
 
-\item{lty}{line type}
+\item{lty}{Line types, one per group.}
 
-\item{lwd}{line width}
+\item{lwd}{Line width.}
 
-\item{type}{draw regression line/s or lowess line ("line", "lowess", "both")}
+\item{type}{Type of line: \code{"line"} for linear regression,
+\code{"lowess"} for a LOWESS smoother, or \code{"both"}.}
 
-\item{locator}{legend location}
+\item{locator}{Location of the legend, e.g. \code{"top"},
+\code{"topright"} or \code{"bottomleft"}.}
 
-\item{horiz}{align horizontally}
+\item{horiz}{Logical. If \code{TRUE}, the legend is laid out horizontally.}
 
-\item{names}{group names}
+\item{names}{Group names used in the legend.}
+}
+\value{
+The function is called for its side effect (the plot) and returns
+  \code{NULL} invisibly.
 }
 \description{
-Draw multiple regression or lowess lines
+Draws scatterplots of \code{y} against \code{x} for several groups and adds
+either a linear regression line per group, a LOWESS smoother per group, or
+both. For linear lines a model with group-specific intercepts and slopes
+(\code{y ~ x * group}) is printed to the console.
 }
 \examples{
 data(ChickWeight)
-attach(ChickWeight)
-Diet<-paste("Diet",ChickWeight$Diet)
-multi.line(x=jitter(Time,2),y=weight,group=Diet,points=T,main="multi.line()",xlab="time",ylab="weight")
-multi.line(x=jitter(Time,2),y=weight,group=Diet,points=F,main="multi.line() without points with lowess line",xlab="time",ylab="weight",type="lowess")
+Diet <- paste("Diet", ChickWeight$Diet)
+multi.line(x = jitter(ChickWeight$Time, 2), y = ChickWeight$weight,
+           group = Diet, main = "multi.line()", xlab = "time",
+           ylab = "weight")
+multi.line(x = jitter(ChickWeight$Time, 2), y = ChickWeight$weight,
+           group = Diet, points = FALSE, type = "lowess",
+           main = "LOWESS lines without points", xlab = "time",
+           ylab = "weight")
 }

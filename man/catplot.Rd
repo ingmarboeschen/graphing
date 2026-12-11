@@ -2,7 +2,7 @@
 % Please edit documentation in R/catplot.R
 \name{catplot}
 \alias{catplot}
-\title{catplot}
+\title{Categorical association plot}
 \usage{
 catplot(
   x,
@@ -17,27 +17,41 @@ catplot(
 )
 }
 \arguments{
-\item{x}{multi categorial variable}
+\item{x}{A categorical variable (coerced to a factor internally).}
 
-\item{y}{multi categorial variable}
+\item{y}{A categorical variable (coerced to a factor internally).}
 
-\item{margin=1}{conditioned frquencies (1: cond. on y, 2: cond. on x, NULL: unconditioned)}
+\item{margin}{Conditioned frequencies: \code{1} conditions on \code{y},
+\code{2} conditions on \code{x}, and \code{NULL} draws unconditioned
+frequencies.}
 
-\item{main=""}{main title}
+\item{main}{Main title of the plot.}
 
-\item{xlab=""}{x axis label}
+\item{xlab}{Label of the x axis.}
 
-\item{ylab=""}{y axis label}
+\item{ylab}{Label of the y axis.}
 
-\item{marginleft=5}{left margin space}
+\item{cex.lab}{Character expansion of the axis labels.}
 
-\item{cexmax=2}{max size of squares}
+\item{marginleft}{Width of the left margin in lines.}
+
+\item{cexmax}{Maximum size of the squares.}
+}
+\value{
+The function is called for its side effect (the plot) and returns
+  \code{NULL} invisibly.
 }
 \description{
-Draws conditioned or unconditioned frequency table of two multi categorial variables
+Draws a conditioned or unconditioned frequency table of two categorical
+variables as a grid of squares. The area of each square is proportional to
+the cell frequency, so the association between \code{x} and \code{y} becomes
+visible at a glance. Row and column totals are shown as grey circles on the
+margins of the plot.
 }
 \examples{
-x<-sample(2010:2020,1000,T,.2+(1:11)*.5)
-y<-sample(paste("group",LETTERS[1:10]),1000,T)
-catplot(x,y,main="catplot()",xlab="year")
+set.seed(1)
+x <- sample(2010:2020, 1000, TRUE)
+y <- sample(paste("group", LETTERS[1:10]), 1000, TRUE)
+catplot(x, y, main = "catplot()", xlab = "year")
+catplot(x, y, margin = NULL, main = "Unconditioned frequencies")
 }

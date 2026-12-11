@@ -2,20 +2,45 @@
 % Please edit documentation in R/orcid2name.R
 \name{orcid2name}
 \alias{orcid2name}
-\title{orcid2name}
+\title{Convert ORCID identifiers to author names}
 \usage{
 orcid2name(x, useDB = TRUE, api = TRUE)
 }
 \arguments{
-\item{x}{vector that contains a valid ORCID-address (e.g.: "https://orcid.org/0000-0003-1159-3991") and/or names.}
+\item{x}{A vector of ORCID identifiers and/or author names.}
 
-\item{useDB}{logical. IF TRUE a self curated list with ORCIDs from within the PMC database is used before connecting to the ORCiD api.}
+\item{useDB}{Logical. If \code{TRUE} (default), the bundled
+\code{\link{ORCiD}} data set is consulted first.}
 
-\item{api}{logical. IF TRUE the ORCID api is used to convert ORCiDs to names. Set to FALSE if no ORCiD authentification is possible.}
+\item{api}{Logical. If \code{TRUE} (default), identifiers not found in the
+data set are looked up via the ORCID API. Set to \code{FALSE} to work
+completely offline.}
+}
+\value{
+A character vector with the converted entries in the same order as
+  \code{x}.
 }
 \description{
-Function to convert ORCiD to name with orcid.org api (needs a valid ORCID token for OAuth authentication)
+Converts ORCID identifiers (for example
+\code{"https://orcid.org/0000-0003-1159-3991"}) to author names such as
+\code{"Boeschen, Ingmar"}. Entries that already contain a name and no
+identifier are returned unchanged.
+}
+\details{
+By default the function first looks the identifiers up in the self-curated
+data set \code{\link{ORCiD}} that ships with the package. Identifiers that
+are not found there can optionally be resolved through the public ORCID API.
+Querying the API requires the \pkg{rorcid} package and a valid ORCID token
+(see \code{rorcid::orcid_auth()}); without a token only the local data set
+is used.
 }
 \examples{
-orcid2name(c("https://orcid.org/0000-0003-1159-3991","Einstein, Albert"))
+\dontrun{
+# Uses the ORCID API and therefore needs a token
+orcid2name(c("https://orcid.org/0000-0003-1159-3991",
+             "Einstein, Albert"))
+
+# Work offline with the bundled data set only
+orcid2name("https://orcid.org/0000-0003-1159-3991", api = FALSE)
+}
 }

@@ -2,7 +2,7 @@
 % Please edit documentation in R/profileline.R
 \name{profileline}
 \alias{profileline}
-\title{Profile line (of multiple groups) in multiple items}
+\title{Profile lines of multiple groups across multiple items}
 \usage{
 profileline(
   matrix,
@@ -35,66 +35,89 @@ profileline(
 )
 }
 \arguments{
-\item{matrix}{a data.frame or matrix containing the likert variables to draw}
+\item{matrix}{A data frame or matrix containing the item variables to draw
+(one column per item).}
 
-\item{group}{grouping variable for profile lines (optional)}
+\item{group}{Grouping variable with one value per row of \code{matrix}.}
 
-\item{type}{type of line: one out of "Median", "Mean", "1. Quartile", "3. Quartile"}
+\item{type}{Type of line: one of \code{"Median"}, \code{"Mean"},
+\code{"1. Quartile"} or \code{"3. Quartile"}.}
 
-\item{groupnames}{names of groups}
+\item{groupnames}{Names of the groups in the legend.}
 
-\item{main}{title}
+\item{main}{Main title of the plot.}
 
-\item{col}{color of group lines}
+\item{col}{Colors of the group lines.}
 
-\item{pch}{point character}
+\item{pch}{Point characters of the group lines.}
 
-\item{lty}{point character}
+\item{lty}{Line types of the group lines.}
 
-\item{lwd}{line width of profile line}
+\item{lwd}{Line width of the profile lines.}
 
-\item{grid}{draw grid}
+\item{grid}{Logical. If \code{TRUE}, a grid is drawn.}
 
-\item{space_left}{white space on left side of graph}
+\item{space_left}{White space on the left side of the graph (in lines).}
 
-\item{space_right}{add white space on right side of graph}
+\item{space_right}{Additional white space on the right side of the graph.}
 
-\item{xlab}{x axis label}
+\item{xlab}{Label of the x axis.}
 
-\item{labels}{labels displayed on x axes (must be of length}
+\item{labels}{Labels displayed on the x axes. Must have the same length as
+the number of x axis positions.}
 
-\item{extreme}{only draw poles of labels (senseful for likert items)}
+\item{extreme}{Logical. If \code{TRUE}, only the two poles of the labels are
+drawn (useful for Likert items).}
 
-\item{cex.axis.x}{cex of x axis}
+\item{cex.axis.x}{Character expansion of the x axis labels.}
 
-\item{cex.axis.y}{cex of y axis}
+\item{cex.axis.y}{Character expansion of the y axis labels.}
 
-\item{axis.top}{draw top axis}
+\item{axis.top}{Logical. If \code{TRUE}, an axis is drawn on top.}
 
-\item{axis.bottom}{draw bottom axis}
+\item{axis.bottom}{Logical. If \code{TRUE}, an axis is drawn at the bottom.}
 
-\item{low_label}{lowest level}
+\item{low_label}{Label of the lowest response category.}
 
-\item{high_label}{highes level}
+\item{high_label}{Label of the highest response category.}
 
-\item{padj}{vertical adjust of low/high levels}
+\item{padj}{Vertical adjustment of the low/high labels.}
 
-\item{bottom.adj}{mar bottom adjust}
+\item{bottom.adj}{Adjustment of the bottom margin.}
 
-\item{legend}{draw legend}
+\item{legend}{Logical. If \code{TRUE}, a legend is drawn.}
 
-\item{N_legend}{draw legend of N observations per group}
+\item{N_legend}{Logical. If \code{TRUE}, the number of observations per
+group is added to the legend.}
 
-\item{cex.legend}{character expansation of legend}
+\item{cex.legend}{Character expansion of the legend.}
 
-\item{title}{legends title}
+\item{title}{Logical. If \code{TRUE}, the legend gets a title.}
+}
+\value{
+The function is called for its side effect (the plot) and returns
+  \code{NULL} invisibly.
 }
 \description{
-draws a profile line of means or medians in multiple items and groups
+Draws a profile line of means, medians or quartiles across several items and
+groups. The items are usually Likert-scaled variables; their categories are
+plotted on the x axis and the items on the y axis, so that profiles of
+different groups can be compared directly.
 }
 \examples{
-matrix<-data.frame(matrix(sample(-3:3,1000,T),ncol=20))
-names(matrix)<-paste("Item",1:20); g<-paste("Group",rep(1:3,length=200))
-for(i in 1:dim(matrix)[2]){matrix[,i]<-factor(matrix[,i],-3:3,c("fully disagree","2","3","4","5","6","fully agree"))}
-profileline(matrix,g,main="",N_legend=T,pch="",type="Mean",ex=T,low="low",high="high",xlab="agreement")
+set.seed(1)
+items <- data.frame(replicate(20, sample(-3:3, 200, TRUE)))
+names(items) <- paste("Item", 1:20)
+group <- paste("Group", rep(1:3, length.out = 200))
+for (i in seq_along(items)) {
+  items[, i] <- factor(items[, i], -3:3,
+                       c("fully disagree", "2", "3", "4", "5", "6",
+                         "fully agree"))
+}
+profileline(items, group, type = "Mean", pch = "",
+            extreme = TRUE, low_label = "low", high_label = "high",
+            xlab = "agreement")
+}
+\seealso{
+\code{\link{itemplot}}
 }

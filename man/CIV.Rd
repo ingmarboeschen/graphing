@@ -2,7 +2,7 @@
 % Please edit documentation in R/CIV.R
 \name{CIV}
 \alias{CIV}
-\title{Confidence Intervall Violin Plot}
+\title{Confidence interval violin plot}
 \usage{
 CIV(
   x,
@@ -22,37 +22,46 @@ CIV(
 )
 }
 \arguments{
-\item{x}{a categorial variable (independend variable)}
+\item{x}{A categorical variable (independent variable).}
 
-\item{y}{a numeric variable (dependend variable)}
+\item{y}{A numeric variable (dependent variable).}
 
-\item{alpha}{error probability of confidence intervall}
+\item{alpha}{Error probability of the confidence intervals (default
+\code{0.05}).}
 
-\item{ylim}{y axis limits}
+\item{ylim}{Limits of the y axis.}
 
-\item{ylab}{y axis label}
+\item{ylab}{Label of the y axis.}
 
-\item{xlab}{x axis label}
+\item{xlab}{Label of the x axis.}
 
-\item{main}{title}
+\item{main}{Main title of the plot.}
 
-\item{pch}{point character}
+\item{pch}{Point character (default depends on the group).}
 
-\item{col}{mean confidence intervall color}
+\item{col}{Color of the mean and the confidence interval.}
 
-\item{colpoints}{point color}
+\item{colpoints}{Color of the jittered raw data points.}
 
-\item{cex}{point size}
+\item{cex}{Size of the raw data points.}
 
-\item{names}{names of groups on x axis}
+\item{names}{Names of the groups on the x axis.}
 
-\item{jit}{jitter intensity}
+\item{jit}{Jitter intensity for the raw data points.}
+}
+\value{
+The function is called for its side effect (the plot) and returns
+  \code{NULL} invisibly.
 }
 \description{
-draws observations in metric variable for multiple groups, the group means, the 1-alpha confidence intervalls of the means and a density estimator (violin) of the distribution for every group.
+Draws the observations of a metric variable for multiple groups together
+with the group means, the \eqn{1-\alpha} confidence intervals of the means
+and a density estimate (violin) of the distribution within each group.
+Missing values are removed pairwise and reported on the console.
 }
 \examples{
-x<-sample(paste("group",1:4),100,T)
-y<-10+as.numeric(factor(x))*2+rnorm(length(x))
-CIV(x,y,main="Confidence Intervall Violin Plot")
+set.seed(1)
+x <- sample(paste("group", 1:4), 100, TRUE)
+y <- 10 + as.numeric(factor(x)) * 2 + rnorm(length(x))
+CIV(x, y, main = "Confidence interval violin plot")
 }

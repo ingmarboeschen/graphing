@@ -7,9 +7,8 @@
 \format{
 A data frame with 1,750,000 rows and 2 variables:
 \describe{
-  \item{ID}{ORCID}
-  \item{Author}{Author name}
-  ...
+  \item{ORCiD}{ORCID identifier (character).}
+  \item{author}{Author name in the form \code{"Family, Given"} (character).}
 }
 }
 \source{
@@ -19,6 +18,8 @@ A data frame with 1,750,000 rows and 2 variables:
 ORCiD
 }
 \description{
-A dataset containing 1,750,000 ORCIDs and corresponding names
+A data set containing 1,750,000 ORCID identifiers and the corresponding
+author names. It is used by \code{\link{orcid2name}} to resolve identifiers
+without contacting the ORCID API.
 }
 \keyword{datasets}

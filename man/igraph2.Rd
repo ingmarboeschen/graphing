@@ -2,7 +2,7 @@
 % Please edit documentation in R/igraph2.R
 \name{igraph2}
 \alias{igraph2}
-\title{igraph2}
+\title{Network graph from a list of connected elements}
 \usage{
 igraph2(
   x,
@@ -25,48 +25,67 @@ igraph2(
 )
 }
 \arguments{
-\item{x}{a list with connected elements as vector}
+\item{x}{A list whose elements are vectors of connected items.}
 
-\item{freq}{logical. If TRUE displays frequency of connections in edge labels}
+\item{freq}{Logical. If \code{TRUE}, the frequency of each connection is
+shown as an edge label.}
 
-\item{label.cex}{numerical. Node label size}
+\item{label.cex}{Character expansion of the node labels.}
 
-\item{vertex.size}{numerical. Size of verices}
+\item{vertex.size}{Base size of the vertices.}
 
-\item{split2words}{logical. If TRUE each element is further split at spaces}
+\item{split2words}{Logical. If \code{TRUE}, each element is split at spaces
+and punctuation before the network is built.}
 
-\item{rm.punctuation}{logical. If TRUE punctuation/spaces are removed}
+\item{rm.punctuation}{Logical. If \code{TRUE}, punctuation and spaces are
+removed from the terms.}
 
-\item{lowerize}{logical. If TRUE lowerize to unify elements}
+\item{lowerize}{Logical. If \code{TRUE}, terms are converted to lower case
+to unify them.}
 
-\item{stemming}{logical. If TRUE enables stemming}
+\item{stemming}{Logical. If \code{TRUE}, terms are stemmed.}
 
-\item{capitalize}{logical. If TRUE capitalize to display}
+\item{capitalize}{Logical. If \code{TRUE}, the first letter of each term is
+capitalized for display.}
 
-\item{rm.stopwords}{logical. If TRUE uses stop word removal}
+\item{rm.stopwords}{Logical. If \code{TRUE}, English stop words are removed.}
 
-\item{rm.numbers}{logical. IF TRUE excludes numbers}
+\item{rm.numbers}{Logical. If \code{TRUE}, numbers are removed.}
 
-\item{tkplot}{logical. If TRUE enables interactive adjustment with tkplot}
+\item{tkplot}{Logical. If \code{TRUE}, the network is drawn in an interactive
+\code{tkplot} window instead of the current device.}
 
-\item{seed}{numerical. Set seed for reproducible graphs}
+\item{seed}{Numeric seed for a reproducible layout.}
 
-\item{min.n}{numerical. Absolute minimum of involvement per element}
+\item{min.n}{Minimum absolute number of involvements a term needs to be
+kept.}
 
-\item{min.freq}{numerical. Relative minimum of involvement per element}
+\item{min.freq}{Minimum relative frequency of involvements a term needs to
+be kept.}
 
-\item{max.freq}{numerical. Relative maximum of involvement per element}
+\item{max.freq}{Maximum relative frequency of involvements a term may have
+to be kept (useful to remove very common terms).}
 
-\item{layout}{numerical. Select out of:
-1: layout.fruchterman.reingold(g)
-2: layout.random(g)
-3: layout.kamada.kawai(g)
-4: layout.circle(g)
-5: layout.reingold.tilford(g)
-6: layout1 <- layout.sphere(g)}
+\item{layout}{Numeric layout selector:
+\enumerate{
+  \item \code{layout.fruchterman.reingold}
+  \item \code{layout.random}
+  \item \code{layout.kamada.kawai}
+  \item \code{layout.circle}
+  \item \code{layout.reingold.tilford}
+  \item \code{layout.sphere}
+}}
+}
+\value{
+The function is called for its side effect (the plot) and returns
+  \code{NULL} invisibly.
 }
 \description{
-draw network graph from list input
+Builds and draws an undirected network from a list in which every element
+contains the items connected to each other (for example authors of a
+publication). Co-occurrences are counted, the resulting adjacency matrix is
+converted to an \pkg{igraph} object and plotted with node size and label
+size proportional to the degree.
 }
 \examples{
 x<-list(

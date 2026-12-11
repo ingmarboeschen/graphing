@@ -2,7 +2,7 @@
 % Please edit documentation in R/ani.barplot.R
 \name{ani.barplot}
 \alias{ani.barplot}
-\title{Animated Barplot}
+\title{Animated barplot}
 \usage{
 ani.barplot(
   x,
@@ -39,72 +39,93 @@ ani.barplot(
 )
 }
 \arguments{
-\item{x}{a vector or one dimensional frequwncy table of values describing the bars which make up the plot.}
+\item{x}{A vector or one-dimensional frequency table with the values that
+make up the bars.}
 
-\item{col}{a vector of colors for the bars. By default col is set to "lightblue".}
+\item{col}{Color(s) of the bars. Defaults to \code{"lightblue"}.}
 
-\item{ylab}{a label for the y axis}
+\item{ylab}{Label of the y axis.}
 
-\item{xlab}{a label for the x axis}
+\item{xlab}{Label of the x axis.}
 
-\item{main}{title of plot}
+\item{main}{Main title of the plot.}
 
-\item{ylim}{limits for the y axis.}
+\item{ylim}{Limits of the y axis.}
 
-\item{box}{a logical value. If FALSE no box around plot will be drawn}
+\item{box}{Logical. If \code{FALSE}, no box is drawn around the plot.}
 
-\item{names}{a vector of names to be plotted below each bar. If this argument is left empty, the names are taken from the names freuqency table of x}
+\item{names}{Names plotted below the bars. If empty, the names of the
+frequency table are used.}
 
-\item{cex.names}{expansation of names below bars}
+\item{cex.names}{Character expansion of the bar names.}
 
-\item{border}{color of bar border}
+\item{border}{Color of the bar borders.}
 
-\item{space}{space between bars}
+\item{space}{Space between the bars.}
 
-\item{text}{a logical value. If TRUE text will be drawn on bars}
+\item{text}{Logical. If \code{TRUE}, text is drawn on the bars.}
 
-\item{cex}{expansation of text on bars}
+\item{cex}{Character expansion of the text on the bars.}
 
-\item{coltext}{text color}
+\item{coltext}{Color of the text on the bars.}
 
-\item{pre}{pre text of absolute frequencies on bars}
+\item{pre}{Prefix of the absolute frequencies on the bars.}
 
-\item{post}{post text of absolute frequencies on bars}
+\item{post}{Suffix of the relative frequencies on the bars.}
 
-\item{format}{the image output format e.g.: "png", "pdf", "jpeg", etc.}
+\item{format}{Image format used for saved frames, e.g. \code{"png"},
+\code{"pdf"} or \code{"jpeg"}.}
 
-\item{digit}{the numer of decimal places to display relative frequencies with e.g.: digits=3 -> 22,2}
+\item{digit}{Number of decimal places for relative frequencies, e.g.
+\code{digit = 1} gives \code{22.2\%}.}
 
-\item{frames}{animation length in frames}
+\item{frames}{Number of animation frames.}
 
-\item{folder}{folder to save animation as png frames to. If "" no images will be saved}
+\item{folder}{Folder in which the image frames are saved. If \code{""}, no
+images are written.}
 
-\item{ani.text}{a logical value. If TRUE text on bars will be animated as well. If FALSE no text on bars will apear.}
+\item{ani.text}{Logical. If \code{TRUE}, the text on the bars is animated
+too. If \code{FALSE}, no text is drawn on the bars.}
 
-\item{width}{png width (only works if format="png")}
+\item{width}{Width of PNG images (only used when \code{format = "png"}).}
 
-\item{height}{png height (only works if format="png")}
+\item{height}{Height of PNG images (only used when \code{format = "png"}).}
 
-\item{point}{png point size (only works if format="png")}
+\item{point}{Point size of PNG images (only used when
+\code{format = "png"}).}
 
-\item{res}{png resolution px/in (only works if format="png")}
+\item{res}{Resolution of PNG images in pixels per inch (only used when
+\code{format = "png"}).}
 
-\item{bg}{a logical value. If TRUE background will be drawn.}
+\item{bg}{Logical. If \code{TRUE}, a background gradient is drawn.}
 
-\item{bg.from}{background color starting color}
+\item{bg.from}{Start color of the background gradient.}
 
-\item{bg.to}{background color end color}
+\item{bg.to}{End color of the background gradient.}
 
-\item{bg.increase}{a logical value. If TRUE background color will increase from bg.from to bg.to}
+\item{bg.increase}{Logical. If \code{TRUE}, the background color increases
+from \code{bg.from} to \code{bg.to}.}
 
-\item{axes}{a logical value. If TRUE axes will be drawn.}
+\item{axes}{Logical. If \code{TRUE}, axes are drawn.}
 
-\item{cex.axis}{text size of axis}
+\item{cex.axis}{Character expansion of the axis labels.}
+}
+\value{
+The function is called for its side effect (the animation) and
+  returns \code{NULL} invisibly.
 }
 \description{
-Creates an animation of a one dimensional frequency table or vector. Animation can be saved to a folder in several formats.
+Creates an animation of a one-dimensional frequency table or vector. The
+bars grow one after another, optionally with animated labels on top. When a
+\code{folder} is supplied, every frame is saved as an image so that the
+sequence can later be turned into a video or GIF with
+\code{\link{image2video}}.
 }
 \examples{
-x<-sample(paste("group",letters[1:5]),200,T)
+set.seed(1)
+x <- sample(paste("group", letters[1:5]), 200, TRUE)
 ani.barplot(prop.table(table(x)))
+}
+\seealso{
+\code{\link{prettybarplot}}, \code{\link{image2video}}
 }
