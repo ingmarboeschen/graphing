@@ -29,7 +29,7 @@ The function **orcid2name()** depends on
 To install **graphing** run the following steps:
 
 ### Installation
-``` r
+```r
 # 1. Install the CRAN package devtools
 if(!require(devtools)) install.packages("devtools")
 # 2. Install graphing from github
