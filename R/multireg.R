@@ -133,11 +133,13 @@ multireg <- function(y,
     setNames(data.frame(values, check.names = FALSE), names)
   }
 
-  ## reserve space for the legend to the right of the plot
-  op <- par(no.readonly = TRUE)
-  on.exit(par(op), add = TRUE)
+  ## reserve space for the legend to the right of the plot. Only 'mar' is
+  ## restored on exit; restoring all parameters would also reset 'usr' and
+  ## break annotations such as abline() added after the function returns.
+  mar_old <- par("mar")
+  on.exit(par(mar = mar_old), add = TRUE)
   if (isTRUE(legend)) {
-    mar <- par("mar")
+    mar <- mar_old
     mar[4] <- max(mar[4], 10)
     par(mar = mar)
   }
