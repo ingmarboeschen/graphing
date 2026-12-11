@@ -141,16 +141,6 @@ catplot(x,y,main="catplot()",xlab="year")
 ``` 
 <img src="./preview/catplot.png" height="400">
 
-### multi.line(), multi group comparison of regression/lowess lines
-```r
-data(ChickWeight)
-attach(ChickWeight)
-Diet<-paste("Diet",ChickWeight$Diet)
-multi.line(x=jitter(Time,2),y=weight,group=Diet,points=T,main="multi.line()",xlab="time",ylab="weight")
-multi.line(x=jitter(Time,2),y=weight,group=Diet,points=F,main="multi.line() without points with lowess line",xlab="time",ylab="weight",type="lowess")
-
-``` 
-<img src="./preview/multi.line1.png" height="400"><img src="./preview/multi.line2.png" height="400">
 
 ### igraph2(), simple network graph
 ```r
