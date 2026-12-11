@@ -30,11 +30,9 @@ To install **graphing** run the following steps:
 
 ### Installation
 ``` r
-# 1. Install the devtools package
+# 1. Install the CRAN package devtools
 if(!require(devtools)) install.packages("devtools")
-# 2. Install graphing
-``` r
-# Install graphing from github
+# 2. Install graphing from github
 devtools::install_github("ingmarboeschen/graphing")
 ```
 
