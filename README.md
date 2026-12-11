@@ -6,7 +6,10 @@ This package contains some convenient graphic functions for the statistical soft
 * [devtools](https://github.com/r-lib/devtools) package
 
 ### Depends on
-The function **igraph2()** depends on the R packages
+The function **multireg()** depends on the R package
+* [nnet](https://cran.r-project.org/web/packages/nnet/nnet.pdf)
+
+* The function **igraph2()** depends on the R packages
 * [tm](https://cran.r-project.org/web/packages/tm/tm.pdf)
 * [igraph](https://igraph.org/r/)
 
