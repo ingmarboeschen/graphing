@@ -6,21 +6,21 @@ This package contains some convenient graphic functions for the statistical soft
 * [devtools](https://github.com/r-lib/devtools) package
 
 ### Depends on
-The function **multireg()** depends on the R package
+The function **multireg()** depends on 
 * [nnet](https://cran.r-project.org/web/packages/nnet/nnet.pdf)
 
-The function **igraph2()** depends on the R packages
+The function **igraph2()** depends on 
 * [tm](https://cran.r-project.org/web/packages/tm/tm.pdf)
 * [igraph](https://igraph.org/r/)
 
-The function **worldmap2()** depends on the R packages
+The function **worldmap2()** depends on
 * [worldmap](https://cran.r-project.org/web/packages/rworldmap/rworldmap.pdf)
 * [countrycode](https://cran.r-project.org/web/packages/countrycode/countrycode.pdf)
 * [geosphere](https://cran.r-project.org/web/packages/geosphere/geosphere.pdf)
 * [sf](https://cran.r-project.org/web/packages/sf/sf.pdf)
 * [RColorBrewer](https://cran.r-project.org/web/packages/RColorBrewer/RColorBrewer.pdf)
 
-The function **orcid2name()** depends on the R package
+The function **orcid2name()** depends on
 * [rorcid](https://cran.r-project.org/web/packages/rorcid/rorcid.pdf)
 
 <!-- GETTING STARTED -->
@@ -29,12 +29,10 @@ The function **orcid2name()** depends on the R package
 To install **graphing** run the following steps:
 
 ### Installation
-1. Install and load the [devtools](https://github.com/r-lib/devtools) package
 ``` r
-# Install the devtools package
-install.packages("devtools")
-``` 
-2. Install **graphing** from [https://github.com/ingmarboeschen/graphing](https://github.com/ingmarboeschen/graphing)
+# 1. Install the devtools package
+if(!require(devtools)) install.packages("devtools")
+# 2. Install graphing
 ``` r
 # Install graphing from github
 devtools::install_github("ingmarboeschen/graphing")
